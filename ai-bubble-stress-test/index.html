@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark">
+<title>Is the AI Build-Out a Bubble?</title>
+<style>/* ===== Shared course engine: STRUCTURE ONLY. Look & feel comes from each course's theme.css ===== */
+:root{
+ --bg:#fafafa;--surface:#fff;--ink:#1a1a1a;--muted:#666;--line:#e2e2e2;--accent:#3b5bdb;--accent-ink:#fff;--accent-soft:#e8ecfd;
+ --ok:#1b8a52;--ok-soft:#e3f5ea;--bad:#c83232;--bad-soft:#fbe7e7;--warn:#8a5a00;--warn-soft:#fff3d6;
+ --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-head:var(--font-body);--font-ui:var(--font-body);
+ --radius:12px;--maxw:680px;--nav-h:72px}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--surface:#1b1b1b;--ink:#eee;--muted:#9a9a9a;--line:#2c2c2c;--accent:#8ea2ff;--accent-ink:#111;--accent-soft:#232a45;--ok:#4fd08f;--ok-soft:#12301f;--bad:#ff7d7d;--bad-soft:#3a1717;--warn:#ffc760;--warn-soft:#33270e}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:17px/1.6 var(--font-body);background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;overflow-x:hidden}
+h1,h2,h3{font-family:var(--font-head);line-height:1.2}
+.e-top{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 16px 8px;border-bottom:1px solid var(--line);font-family:var(--font-ui)}
+.e-bar{height:5px;background:var(--line);border-radius:9px;overflow:hidden}.e-bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.e-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:5px;letter-spacing:.02em}
+.e-main{max-width:var(--maxw);margin:0 auto;padding:18px 16px calc(var(--nav-h) + 40px)}
+.e-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:10px;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.e-btn{font:600 16px var(--font-ui);border:0;border-radius:var(--radius);padding:13px 18px;min-width:120px;min-height:48px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.e-btn.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line)}.e-btn[disabled]{opacity:.4;cursor:default}
+.e-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:14px 0}
+.e-tag{display:inline-block;font:600 12px var(--font-ui);padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:0 6px 6px 0;vertical-align:middle}
+.e-star{background:#ffd54a;color:#3d2e00}
+.e-key{border:1px solid var(--ok);background:var(--ok-soft);border-radius:var(--radius);padding:12px 14px;margin:16px 0}
+.e-claims{background:var(--warn-soft);border-radius:var(--radius);padding:10px 14px;margin:14px 0;font-size:15px}
+.e-claims ul{margin:.3em 0 0;padding-left:0;list-style:none}.e-claims li{margin:6px 0}
+.e-claim{display:inline-block;font:700 10.5px var(--font-ui);letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;margin-right:6px;border:1px solid currentColor;color:var(--warn)}
+.e-claim[data-k=promo]{color:var(--bad)}.e-claim[data-k=speculation]{color:var(--accent)}.e-claim[data-k=missing]{color:var(--muted)}.e-claim[data-k=opinion],.e-claim[data-k=forecast]{color:var(--accent)}.e-claim[data-k=mismatch]{color:var(--bad)}
+.e-opt{display:block;width:100%;text-align:left;font:16px/1.4 var(--font-ui);color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:8px 0;cursor:pointer;min-height:48px}
+.e-opt:hover:not([disabled]){border-color:var(--accent)}.e-opt[disabled]{cursor:default}
+.e-opt.ok{border-color:var(--ok);background:var(--ok-soft)}.e-opt.bad{border-color:var(--bad);background:var(--bad-soft)}.e-opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.e-fb{border-radius:10px;padding:10px 12px;margin-top:6px;font:15px/1.45 var(--font-ui)}.e-fb.ok{background:var(--ok-soft)}.e-fb.bad{background:var(--bad-soft)}
+.e-score{font:800 44px var(--font-head);color:var(--accent);margin:.1em 0}
+.e-muted{color:var(--muted)}.e-small{font-size:14px}
+.ix{margin:18px 0}
+a{color:var(--accent)}
+img,svg,canvas{max-width:100%}
+
+/* ---- course theme ---- */
+/* DESIGN BRIEF: "The Bubble Desk"
+   Topic: an economist's bear case on the AI build-out (forecasts, debt, yields, growth math).
+   Mood: sober, skeptical, numerate, a little tense. Market screens, not magazines.
+   Metaphor: a trading / risk terminal. Lessons are "Briefs", claim checks are "Risk disclosures", quizzes are "Position checks",
+     the exam is a "Stress test". Ticker tape on the title page, tabular mono numbers, gauges and meters.
+   Palette: dark = phosphor amber on near-black with green/red P&L colours. Light = a printed risk report (pale green-grey paper, dark ink, burnt amber).
+   Type: monospace for labels and numbers, system sans for reading (Roboto on Android). Square corners, 1px rules, uppercase micro-labels.
+   Deliberately unlike the Attention Ledger (serif broadsheet on cream). */
+:root{--mono:ui-monospace,"SF Mono","JetBrains Mono","Roboto Mono","Droid Sans Mono","Cascadia Mono",Menlo,Consolas,monospace;
+ --bg:#eef1ec;--surface:#fbfcfa;--ink:#0f1a14;--muted:#56635b;--line:#cdd5cf;--accent:#a85400;--accent-ink:#fff;--accent-soft:#f7e6d2;
+ --ok:#137a43;--ok-soft:#dcefe3;--bad:#b3261e;--bad-soft:#f6dedb;--warn:#8a5a00;--warn-soft:#f3ead3;--grid:rgba(15,26,20,.05);
+ --font-head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-ui:var(--mono);--radius:0px}
+@media (prefers-color-scheme:dark){:root{--bg:#07090a;--surface:#0e1412;--ink:#d8e4dd;--muted:#7f9188;--line:#1f2b26;--accent:#ffb000;--accent-ink:#0a0700;--accent-soft:#2a1f05;
+ --ok:#39d98a;--ok-soft:#0d2419;--bad:#ff5f56;--bad-soft:#2a0f0e;--warn:#ffb000;--warn-soft:#221a06;--grid:rgba(57,217,138,.05)}}
+body{font-size:17px;line-height:1.6;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.e-top{border-bottom:1px solid var(--accent)}
+.e-meta{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.e-bar{height:4px;border-radius:0}.e-bar>i{background:var(--accent)}
+.e-nav{border-top:1px solid var(--line)}
+.e-btn{font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-size:14px;border-radius:0;min-height:52px;flex:1;max-width:220px}
+.e-tag{font-family:var(--mono);border-radius:0;text-transform:uppercase;letter-spacing:.08em;font-size:11px;background:var(--ink);color:var(--bg);padding:3px 7px}
+.e-star{background:var(--accent);color:var(--accent-ink)}
+h2{font-size:25px;font-weight:750;letter-spacing:-.015em;margin:.25em 0 .5em}
+h3{font-size:16px}
+.e-lesson-head{border-left:4px solid var(--accent);padding-left:10px;margin-bottom:14px}
+.e-lesson-head .e-muted{font-family:var(--mono);font-size:12px}
+.lede{font-size:18.5px;line-height:1.55}
+.e-body b{font-weight:700}
+blockquote{margin:18px 0;padding:12px 14px;border:1px solid var(--accent);background:var(--accent-soft);font:600 18px/1.4 var(--mono)}
+.e-key{border-radius:0;border:1px solid var(--ok);border-left-width:4px;font-weight:600}
+.e-key b{font-family:var(--mono);text-transform:uppercase;font-size:12px;letter-spacing:.08em;color:var(--ok)}
+.e-claims{border-radius:0;border:1px dashed var(--warn);background:var(--warn-soft)}
+.e-claims>b{font-family:var(--mono);text-transform:uppercase;font-size:12px;letter-spacing:.08em}
+.e-claim{border-radius:0}
+.e-card{border-radius:0}
+.e-opt{border-radius:0;border-width:1px;font-family:var(--font-body);font-size:16px;min-height:52px}
+.e-opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.e-fb{border-radius:0}
+.e-score{font-family:var(--mono)}
+/* ---- title page ---- */
+.tape{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);margin:-4px -16px 14px;font:600 12px var(--mono);letter-spacing:.04em}
+.tape span{display:inline-block;padding:7px 0;animation:tape 38s linear infinite}
+.tape i{font-style:normal;margin:0 18px}.tape .dn{color:var(--bad)}.tape .up{color:var(--ok)}.tape .am{color:var(--accent)}
+@keyframes tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tape span{animation:none}}
+.sym{font:800 34px/1 var(--mono);letter-spacing:-.02em}.sym small{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.06em;margin-left:6px}
+.quote{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font:13.5px/1.45 var(--mono);border:1px solid var(--line);background:var(--surface);padding:10px 12px;margin:12px 0}
+.quote dt{color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.08em;padding-top:2px}.quote dd{margin:0;overflow-wrap:anywhere}
+.hl{font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.02em;margin:14px 0 6px}
+.sub{color:var(--muted);margin:0 0 12px}
+.agenda{list-style:none;padding:0;margin:0}.agenda li{padding:6px 0 6px 22px;position:relative;border-bottom:1px solid var(--line)}
+.agenda li::before{content:"›";position:absolute;left:4px;color:var(--accent);font:700 16px var(--mono)}
+.briefs{width:100%;border-collapse:collapse;font-size:15px}.briefs td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.briefs td:first-child{font:700 13px var(--mono);color:var(--accent);width:2.4em}
+.lbl{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:18px 0 6px}
+/* ---- shared widget chrome: a terminal panel ---- */
+.panel{border:1px solid var(--ink);background:var(--surface);margin:18px 0;font-family:var(--font-body)}
+.panel>header{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--bg);padding:6px 10px;font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.panel>header .live{color:var(--accent)}
+.panel .pb{padding:12px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:14px var(--mono)}
+.val{font:800 26px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.val.bad{color:var(--bad)}.val.ok{color:var(--ok)}.val.am{color:var(--accent)}
+.ctl{margin:12px 0 4px}.ctl label{display:flex;justify-content:space-between;font:13px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ctl label b{color:var(--ink);font-size:15px}
+input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:2px 0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tb{font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:10px 12px;min-height:44px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer;border-radius:0}
+.tb.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.tb.ok{border-color:var(--ok);background:var(--ok-soft)}.tb.bad{border-color:var(--bad);background:var(--bad-soft)}
+.tb[disabled]{opacity:.5}
+.fine{font:12px/1.45 var(--mono);color:var(--muted);margin:8px 0 0}
+/* log meter */
+.logm{position:relative;height:34px;border:1px solid var(--line);margin:24px 0 4px;background:repeating-linear-gradient(90deg,transparent 0 19.9%,var(--line) 19.9% 20%)}
+.logm .fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.85;transition:width .25s}
+.logm .mk{position:absolute;top:-18px;bottom:-4px;border-left:2px solid var(--bad);font:700 10px var(--mono);color:var(--bad);white-space:nowrap}
+.logm .mk.lo{border-color:var(--ok);top:-4px;bottom:-4px}.logm .mk span{position:absolute;left:3px}.logm .mk.lo span{bottom:0}.logm .mk:not(.lo) span{top:0}
+.logm .mk.r span{left:auto;right:3px}
+.ticks{display:flex;justify-content:space-between;font:10px var(--mono);color:var(--muted)}
+/* charts */
+.chart{width:100%;height:auto;display:block}
+/* premium */
+.task{border-top:1px solid var(--line);padding:10px 0}.task:first-of-type{border-top:0}
+.task .t{font-weight:650}.task .why{font-size:14px;margin-top:6px;padding:8px 10px;background:var(--bg);border-left:3px solid var(--accent)}
+.split{display:flex;height:16px;border:1px solid var(--line);margin:6px 0}.split i{display:block;height:100%}.split .c{background:var(--ok)}.split .f{background:var(--accent)}
+/* stress */
+.cards{display:grid;grid-template-columns:1fr;gap:8px}
+.co{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;width:100%;padding:12px;min-height:56px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);font:15px var(--font-body);cursor:pointer;border-radius:0}
+.co .rk{font:800 18px var(--mono);color:var(--accent);min-width:1.6em;text-align:right}.co small{display:block;color:var(--muted);font:12px var(--mono)}
+.co.ok{border-color:var(--ok);background:var(--ok-soft)}.co.bad{border-color:var(--bad);background:var(--bad-soft)}
+.thermo{position:relative;height:22px;margin:30px 0 30px;background:linear-gradient(90deg,var(--ok) 0 30%,var(--warn) 30% 50%,var(--bad) 50% 100%);opacity:.9}
+.thermo .pin{position:absolute;top:-20px;transform:translateX(-50%);font:700 10px var(--mono);color:var(--ink);white-space:nowrap}
+.thermo .pin::after{content:"";position:absolute;left:50%;top:14px;height:28px;border-left:2px solid var(--ink)}
+.thermo .z{position:absolute;bottom:-18px;font:10px var(--mono);color:var(--muted)}
+/* apply */
+.e-main[data-page=apply] h2{margin-top:.3em}
+
+.e-fb{font-family:var(--font-body)}
+.e-fb b{font-family:var(--mono)}
+</style></head><body>
+<script>/* ===== Shared course engine: plumbing only (nav, swipe, progress, quizzes, exam, claims, persistence, interactive mounting) =====
+   Courses provide: C (content), theme.css, interactives.js registering Course.ix.<name> = function(el, api){...; return cleanupFn?} */
+var Course=(function(){
+ var ix={},hooks={},C,pages=[],cur=0,st={quiz:{},exam:{ans:{},done:false}},cleanups=[],app,KEY;
+ var UI={start:'Start →',next:'Next →',back:'← Back',done:'Done ✓',lesson:'Lesson',check:'Quick check',exam:'Final exam',apply:'Apply it',titleWhere:'Start',
+  key:'Key takeaway',claims:'Claim check',right:'✅ Nice!',wrong:'❌ Not quite.',submit:'Check my score',missed:'Missed:',perfect:'🎉 Perfect run. Nicely done!',retry:'Retry exam',star:'★ Most important',examTitle:'Final exam'};
+ var CLAIM={unverified:'Unverified',hype:'Hype',speculation:'Speculation',promo:'Ad',missing:'Not in transcript',opinion:'Opinion',forecast:'Forecast',mismatch:'Mismatch'};
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function save(){try{localStorage.setItem(KEY,JSON.stringify({cur:cur,st:st}))}catch(e){}}
+ function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){cur=Math.min(s.cur||0,pages.length-1);st=s.st||st;}}catch(e){}}
+ function claimsHtml(list){if(!list||!list.length)return'';return'<div class="e-claims"><b>'+UI.claims+'</b><ul>'+list.map(function(f){return'<li><span class="e-claim" data-k="'+f.k+'">'+(CLAIM[f.k]||f.k)+'</span>'+esc(f.t)+'</li>'}).join('')+'</ul></div>'}
+ function optBtn(o,cls,attrs,dis){return'<button class="e-opt '+cls+'" '+attrs+(dis?' disabled':'')+'>'+esc(o)+'</button>'}
+ function renderQuiz(qs,prefix){var h='';qs.forEach(function(q,qi){var k=prefix+'_'+qi,a=st.quiz[k];
+   h+='<div class="e-card e-q"><h3>'+(qi+1)+'. '+esc(q.q)+'</h3>';
+   q.o.forEach(function(o,oi){var c='';if(a!==undefined){if(oi===q.a)c='ok';else if(oi===a)c='bad';}h+=optBtn(o,c,'data-q="'+k+'" data-o="'+oi+'"',a!==undefined)});
+   if(a!==undefined)h+='<div class="e-fb '+(a===q.a?'ok':'bad')+'"><b>'+(a===q.a?UI.right:UI.wrong)+'</b> '+esc(q.e)+'</div>';
+   h+='</div>'});return h}
+ function renderExam(){var E=st.exam,h='<span class="e-tag">'+UI.examTitle+'</span><h2>'+esc(C.examIntro||'Final exam')+'</h2>';
+  if(E.done){var sc=0,miss=[];C.exam.forEach(function(q,i){if(E.ans[i]===q.a)sc++;else miss.push(i)});
+   h+='<div class="e-card e-result" id="e-result"><div class="e-small e-muted">Your score</div><div class="e-score">'+sc+' / '+C.exam.length+'</div>'+
+   (miss.length?'<p><b>'+UI.missed+'</b></p><ul>'+miss.map(function(i){return'<li>Q'+(i+1)+': '+esc(C.exam[i].q)+'</li>'}).join('')+'</ul>':'<p>'+UI.perfect+'</p>')+
+   '<p class="e-small e-muted">'+esc(sc>=C.exam.length-1?(C.passMsg||'Great job.'):(C.tryMsg||'Good effort. Explanations are below each question.'))+'</p><button class="e-btn sec" data-act="retry">'+UI.retry+'</button></div>';}
+  C.exam.forEach(function(q,i){var a=E.ans[i];h+='<div class="e-card e-q"><h3>Q'+(i+1)+'. '+esc(q.q)+'</h3>';
+   q.o.forEach(function(o,oi){var c='';if(E.done){if(oi===q.a)c='ok';else if(oi===a)c='bad';}else if(oi===a)c='sel';h+=optBtn(o,c,'data-ex="'+i+'" data-o="'+oi+'"',E.done)});
+   if(E.done)h+='<div class="e-fb '+(a===q.a?'ok':'bad')+'">'+(a===q.a?'✅ ':'❌ ')+esc(q.e)+'</div>';h+='</div>'});
+  if(!E.done){var n=Object.keys(E.ans).length;h+='<button class="e-btn" style="width:100%" data-act="submit"'+(n<C.exam.length?' disabled':'')+'>'+UI.submit+' ('+n+'/'+C.exam.length+')</button>';}
+  return h}
+ function render(keepScroll){
+  cleanups.forEach(function(f){try{f()}catch(e){console.error(e)}});cleanups=[];
+  var p=pages[cur],h='',y=window.scrollY;
+  if(p.type==='title')h=(hooks.title?hooks.title(C):'<h1>'+esc(C.title)+'</h1>');
+  else if(p.type==='lesson'){var l=C.lessons[p.i];
+   h='<div class="e-lesson-head"><span class="e-tag">'+UI.lesson+' '+(p.i+1)+' / '+C.lessons.length+'</span>'+(l.star?'<span class="e-tag e-star">'+UI.star+'</span>':'')+(l.ts?'<span class="e-small e-muted">'+esc(l.ts)+'</span>':'')+'<h2>'+esc(l.t)+'</h2></div>'+
+     '<div class="e-body">'+l.body+'</div><div class="e-key"><b>'+UI.key+':</b> '+esc(l.key)+'</div>'+claimsHtml(l.claims);}
+  else if(p.type==='quiz'){var l=C.lessons[p.i];h='<span class="e-tag">'+UI.check+' · '+UI.lesson+' '+(p.i+1)+'</span><h2>'+esc(l.t)+'</h2>'+renderQuiz(l.quiz,p.i);}
+  else if(p.type==='exam')h=renderExam();
+  else if(p.type==='apply')h=C.apply;
+  app.innerHTML=h;app.setAttribute('data-page',p.type);document.body.setAttribute('data-page',p.type);
+  app.querySelectorAll('[data-ix]').forEach(function(el){var n=el.getAttribute('data-ix');el.classList.add('ix','ix-'+n);
+   if(ix[n]){try{var c=ix[n](el,api);if(typeof c==='function')cleanups.push(c);el.setAttribute('data-ix-ready','1')}catch(e){console.error('ix '+n,e)}}else console.error('missing interactive: '+n)});
+  document.getElementById('e-bar').style.width=(cur/(pages.length-1)*100)+'%';
+  document.getElementById('e-count').textContent=(cur+1)+' / '+pages.length;
+  document.getElementById('e-where').textContent={title:UI.titleWhere,lesson:UI.lesson+' '+((p.i||0)+1),quiz:UI.check,exam:UI.exam,apply:UI.apply}[p.type];
+  document.getElementById('e-back').disabled=cur===0;var nx=document.getElementById('e-next');nx.disabled=cur===pages.length-1;
+  nx.textContent=cur===0?UI.start:(cur===pages.length-1?UI.done:UI.next);
+  window.scrollTo(0,keepScroll?y:0);save();
+ }
+ function go(d){var n=cur+d;if(n<0||n>=pages.length)return;cur=n;render()}
+ var api={go:go,esc:esc,save:save,state:function(){return st},store:function(k,v){if(v===undefined)return(st.ix||{})[k];st.ix=st.ix||{};st.ix[k]=v;save()}};
+ function boot(data){C=data;Object.assign(UI,C.ui||{});Object.assign(CLAIM,C.claimLabels||{});KEY='course:'+(C.slug||C.title);
+  pages=[{type:'title'}];C.lessons.forEach(function(l,i){pages.push({type:'lesson',i:i});if(l.quiz&&l.quiz.length)pages.push({type:'quiz',i:i})});
+  pages.push({type:'exam'});if(C.apply)pages.push({type:'apply'});
+  document.body.insertAdjacentHTML('afterbegin','<div class="e-top"><div class="e-bar"><i id="e-bar"></i></div><div class="e-meta"><span id="e-where"></span><span id="e-count"></span></div></div><main class="e-main" id="e-app"></main><div class="e-nav"><button class="e-btn sec" id="e-back">'+UI.back+'</button><button class="e-btn" id="e-next">'+UI.next+'</button></div>');
+  app=document.getElementById('e-app');
+  document.getElementById('e-back').onclick=function(){go(-1)};document.getElementById('e-next').onclick=function(){go(1)};
+  document.addEventListener('keydown',function(e){var t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)});
+  var sx=0,sy=0,ok=false;
+  document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=!e.target.closest('[data-noswipe],input,canvas')},{passive:true});
+  document.addEventListener('touchend',function(e){if(!ok)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))go(dx<0?1:-1)},{passive:true});
+  app.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled||b.closest('[data-ix]'))return;
+   if(b.dataset.q!==undefined){st.quiz[b.dataset.q]=+b.dataset.o;render(true)}
+   else if(b.dataset.ex!==undefined){st.exam.ans[b.dataset.ex]=+b.dataset.o;render(true)}
+   else if(b.dataset.act==='submit'){st.exam.done=true;render()}
+   else if(b.dataset.act==='retry'){st.exam={ans:{},done:false};render()}
+   else if(b.dataset.act==='start'){go(1)}});
+  load();render();
+ }
+ return {ix:ix,hooks:hooks,boot:boot,esc:esc};
+})();
+</script>
+<script>/* ---- course interactives ---- */
+/* DESIGN BRIEF: interactives for "The Bubble Desk" (see theme.css header for mood/metaphor).
+   Each one teaches one idea from this interview:
+     L1 napkin  - revenue calculator: businesses × $/month on a log meter against Dean's "$2–3T a year"   -> do the arithmetic
+     L2 growth  - compounding simulator: planned 15%/mo vs your growth, with two flat months (Ramp)       -> flat months wreck exponential plans
+     L3 premium - you're the buyer: send 5 workloads to a cheap model or a 20×-priced frontier model     -> the frontier-premium problem (★)
+     L4 stress  - rank who breaks first, then a yield thermometer + interest-cost slider                   -> vulnerability = debt ÷ profit cushion
+   Honesty: Dean's figures are labelled as his (rough, from memory). All other numbers (prices, indices, zones) are labelled illustrative. */
+(function(){
+var esc=Course.esc;function $(el,s){return el.querySelector(s)}function $$(el,s){return Array.prototype.slice.call(el.querySelectorAll(s))}
+function money(v){var a=Math.abs(v);return a>=1e12?'$'+(v/1e12).toFixed(a>=1e13?0:2)+'T':a>=1e9?'$'+(v/1e9).toFixed(a>=1e11?0:1)+'B':a>=1e6?'$'+(v/1e6).toFixed(0)+'M':'$'+Math.round(v).toLocaleString()}
+function panel(title,tag){return'<div class="panel"><header><span>'+title+'</span><span class="live">'+(tag||'● LIVE')+'</span></header><div class="pb">'}
+
+/* ---------- Title page: ticker tape + quote screen ---------- */
+Course.hooks.title=function(C){
+ var items=['<i class="am">GARTNER SHORTFALL ≈ $5T of $8.5T (per host)</i>','<i class="dn">▼ RAMP AI SPEND: FLAT AUG–SEP (per Dean)</i>','<i class="dn">▼ COREWEAVE BOND YIELD &gt;16% (per Dean)</i>','<i class="dn">▼ ORACLE YIELD ≈ 8.5% (per Dean)</i>','<i class="up">▲ AI USES: REAL, "no doubt about it"</i>','<i class="am">FRONTIER PRICE ≈ 20× CHEAP MODELS (per Dean)</i>'].join('');
+ return '<div class="tape" aria-hidden="true"><span>'+items+items+'</span></div>'+
+  '<div class="sym">AI.BUBBLE<small>STRESS TEST</small></div>'+
+  '<div class="hl">'+esc(C.title)+'</div><p class="sub">An economist runs the numbers on the AI build-out. Here are the five arguments he makes, in about 15 minutes on your phone.</p>'+
+  '<dl class="quote"><dt>Video</dt><dd>'+esc(C.video)+'</dd><dt>Channel</dt><dd>'+esc(C.channel)+' (host: Isaac Pound)</dd><dt>Guest</dt><dd>Dean Baker, CEPR economist</dd><dt>Length</dt><dd>'+esc(C.length)+' · '+esc(C.date)+'</dd><dt>Source</dt><dd><a href="'+C.url+'" target="_blank" rel="noopener">Watch on YouTube ↗</a></dd></dl>'+
+  '<div class="lbl">Agenda: what you\'ll learn</div><ul class="agenda">'+C.learn.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
+  '<div class="lbl">Briefs</div><table class="briefs">'+C.lessons.map(function(l,i){return'<tr><td>0'+(i+1)+'</td><td>'+esc(l.t)+(l.star?' <span class="e-tag e-star">★ core thesis</span>':'')+'</td></tr>'}).join('')+'</table>'+
+  '<div class="e-claims" style="margin-top:16px"><b>Risk disclosure</b><br>This is <b>one economist\'s bearish view</b>, not a market consensus. He quotes many numbers from memory. The captions were <b>auto-generated</b> (e.g. "227" means 2027), and the description\'s "$5bn" conflicts with the "$5 trillion" said on air. It\'s a talking-head interview, so little is lost visually, but any chart shown on screen is not in the transcript. Simulators use labelled made-up numbers. Swipe or use ← →.</div>';
+};
+
+/* ---------- L1: napkin revenue calculator ---------- */
+Course.ix.napkin=function(el){
+ var BIZ=[1e6,2e6,5e6,10e6,20e6,50e6,100e6,200e6],PR=[20,30,50,100,200,500,1000,2000],NEED=2e12,PROF=3e12;
+ el.innerHTML=panel('Napkin calculator')+'<div class="ctl"><label>Paying businesses <b class="bv"></b></label><input type="range" class="b" min="0" max="7" value="3" aria-label="businesses"></div>'+
+  '<div class="ctl"><label>Price per month <b class="pv"></b></label><input type="range" class="p" min="0" max="7" value="0" aria-label="price"></div>'+
+  '<div class="btns"><button class="tb" data-pre="3,0">Dean: 10M × $20</button><button class="tb" data-pre="4,0">Dean: 20M × $20</button></div>'+
+  '<div class="row"><span>Revenue / year</span><span class="val am rev"></span></div><div class="row"><span>Share of ~$2T/yr</span><span class="val cov"></span></div>'+
+  '<div class="logm"><div class="fill"></div><div class="mk r" style="left:86%"><span>NEED ≈$2–3T/yr</span></div><div class="mk lo" style="left:89.5%"></div></div>'+
+  '<div class="ticks"><span>$100M</span><span>$1B</span><span>$10B</span><span>$100B</span><span>$1T</span><span>$10T</span></div>'+
+  '<div class="fine" style="margin-top:4px"><span style="color:var(--bad)">┃</span> need ≈ $2–3T/yr &nbsp; <span style="color:var(--ok)">┃</span> all US corporate profits ≈ $3T/yr</div>'+
+  '<p class="msg" style="margin:10px 0 0"></p><p class="fine">Log scale, so each block is 10× the last. "Need" and "profits" are Dean\'s rough numbers. Slider steps are mine.</p></div></div>';
+ var b=$(el,'.b'),p=$(el,'.p');
+ function upd(){var n=BIZ[+b.value],pr=PR[+p.value],rev=n*pr*12,cov=rev/NEED;
+  $(el,'.bv').textContent=(n/1e6)+'M';$(el,'.pv').textContent='$'+pr.toLocaleString();$(el,'.rev').textContent=money(rev);
+  var c=$(el,'.cov');c.textContent=(cov<0.01?(cov*100).toFixed(2):(cov*100).toFixed(cov<1?1:0))+'%';c.className='val cov '+(cov>=1?'ok':'bad');
+  $(el,'.fill').style.width=Math.max(0,Math.min(100,(Math.log10(rev)-8)/5*100))+'%';
+  $(el,'.msg').innerHTML=cov>=1?'<b>You closed the gap</b>, but look at what it took: '+(n/1e6)+'M businesses each paying $'+pr.toLocaleString()+' every month. That\'s Dean\'s question: who are these customers?':'You\'d need <b>'+Math.round(1/cov).toLocaleString()+'×</b> more revenue. '+(n===1e7&&pr===20?'That\'s Dean\'s example, about $2.4B. "You got a long way to go."':'Keep pushing the sliders.')}
+ b.oninput=p.oninput=upd;
+ el.addEventListener('click',function(e){var t=e.target.closest('[data-pre]');if(!t)return;var v=t.dataset.pre.split(',');b.value=v[0];p.value=v[1];upd()});
+ upd();
+};
+
+/* ---------- L2: compounding vs flat months ---------- */
+Course.ix.growth=function(el){
+ var PLAN=0.15,M=14,LBL=['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+ el.innerHTML=panel('Growth vs plan','MADE-UP INDEX')+'<svg class="chart" viewBox="0 0 340 190" font-family="var(--mono)"></svg>'+
+  '<div class="btns"><button class="tb on" data-f="1">Aug–Sep flat (Ramp)</button><button class="tb" data-f="0">No flat months</button></div>'+
+  '<div class="ctl"><label>Your monthly growth after that <b class="gv"></b></label><input type="range" min="0" max="25" value="15" aria-label="monthly growth"></div>'+
+  '<div class="row"><span>Next Sep vs plan</span><span class="val gap"></span></div><p class="msg" style="margin:6px 0 0;font-size:15px"></p>'+
+  '<p class="fine">Plan = 15%/month, the middle of Dean\'s "10–20% a month". Start = 100. Purely illustrative.</p></div></div>';
+ var flat=true,r=$(el,'input');
+ function upd(){var g=+r.value/100,plan=[],act=[],a=100;for(var m=0;m<=M;m++){plan.push(100*Math.pow(1+PLAN,m));if(m>0)a*=(flat&&m<=2)?1:(1+g);act.push(a)}
+  var mx=Math.max(plan[M],act[M])*1.08,W=340,H=190,x=function(m){return 34+m*(W-44)/M},y=function(v){return H-22-v/mx*(H-40)};
+  var pl=function(s){return s.map(function(v,i){return(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)}).join(' ')};
+  var g2='';[0,.25,.5,.75,1].forEach(function(f){var v=f*mx/1.08;g2+='<line x1="34" x2="'+(W-10)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="30" y="'+(y(v)+3)+'" font-size="9" text-anchor="end" fill="var(--muted)">'+Math.round(v)+'</text>'});
+  [0,3,6,9,12,14].forEach(function(m){g2+='<text x="'+x(m)+'" y="'+(H-6)+'" font-size="9" text-anchor="'+(m===14?'end':'middle')+'" fill="var(--muted)">'+LBL[m]+'</text>'});
+  if(flat)g2+='<rect x="'+x(0)+'" y="12" width="'+(x(2)-x(0))+'" height="'+(H-34)+'" fill="var(--bad)" opacity=".1"/><text x="'+(x(1))+'" y="24" font-size="9" text-anchor="middle" fill="var(--bad)">FLAT</text>';
+  $(el,'svg').innerHTML=g2+'<path d="'+pl(plan)+'" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/><path d="'+pl(act)+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'+
+   '<text x="'+(x(M)-4)+'" y="'+(y(plan[M])-6)+'" font-size="10" text-anchor="end" fill="var(--muted)">PLAN</text><text x="'+(x(M)-4)+'" y="'+(y(act[M])+(act[M]>plan[M]*0.9&&act[M]<plan[M]*1.1?14:-6))+'" font-size="10" text-anchor="end" fill="var(--accent)">YOU</text>';
+  var ratio=act[M]/plan[M]-1,gp=$(el,'.gap');gp.textContent=(ratio>=0?'+':'')+(ratio*100).toFixed(0)+'%';gp.className='val gap '+(ratio>=-0.005?'ok':'bad');
+  $(el,'.gv').textContent=(g*100).toFixed(0)+'%';
+  var need=(Math.pow(plan[M]/act[2],1/(M-2))-1)*100;
+  $(el,'.msg').innerHTML=flat?'After two flat months, you need <b>'+need.toFixed(1)+'% every month</b> for a year just to get back on plan. A small pause turns into a big miss when the plan compounds.':'No pause, so matching the plan just means matching 15%. Now switch the flat months back on.'}
+ r.oninput=upd;
+ el.addEventListener('click',function(e){var t=e.target.closest('[data-f]');if(!t)return;flat=t.dataset.f==='1';$$(el,'[data-f]').forEach(function(b){b.classList.toggle('on',b===t)});upd()});
+ upd();
+};
+
+/* ---------- L3: you're the buyer, cheap vs frontier ---------- */
+Course.ix.premium=function(el){
+ var T=[['Summarise 10,000 support tickets',400,'c','Routine work. A cheap model is usually fine here, which is exactly Dean\'s point.'],
+  ['Translate help-centre articles',300,'c','Good-enough quality is cheap now. Paying 20× is hard to justify.'],
+  ['First drafts of marketing emails',150,'c','A human edits them anyway, so the premium mostly buys nothing.'],
+  ['Hard multi-step code migration',500,'f','This is where frontier models could earn the premium, but only if they\'re clearly better than the cheap option. That\'s the case Dean says hasn\'t been made.'],
+  ['An agent with access to your payment systems',250,'?','Dean\'s trust point: more capability can mean more worry. Many firms would choose neither, or keep a human in the loop.']];
+ var pick={};
+ el.innerHTML=panel('Procurement desk','COSTS MADE-UP')+'<p style="margin:0 0 4px;font-size:15px">Frontier costs <b>20×</b> the cheap model. Choose for each workload:</p><div class="tasks"></div>'+
+  '<div class="sum" style="margin-top:8px"></div><p class="fine">There\'s no single right answer. It\'s a thinking tool with Dean\'s view plus a counterpoint. Base costs per month are invented.</p></div></div>';
+ function render(){$(el,'.tasks').innerHTML=T.map(function(t,i){var p=pick[i];return'<div class="task"><div class="t">'+esc(t[0])+'</div><div class="row" style="font-size:12px;color:var(--muted)"><span>cheap '+money(t[1])+'/mo</span><span>frontier '+money(t[1]*20)+'/mo</span></div>'+
+   '<div class="btns"><button class="tb'+(p==='c'?' on':'')+'" data-i="'+i+'" data-v="c">Cheap</button><button class="tb'+(p==='f'?' on':'')+'" data-i="'+i+'" data-v="f">Frontier 20×</button><button class="tb'+(p==='n'?' on':'')+'" data-i="'+i+'" data-v="n">Neither</button></div>'+
+   (p?'<div class="why">'+esc(t[3])+'</div>':'')+'</div>'}).join('');
+  var n=Object.keys(pick).length;if(n<T.length){$(el,'.sum').innerHTML='<div class="fine">'+n+'/'+T.length+' decided</div>';return}
+  var c=0,f=0,fc=0;T.forEach(function(t,i){if(pick[i]==='c')c+=t[1];else if(pick[i]==='f'){f+=t[1]*20;fc++}});var tot=c+f||1;
+  $(el,'.sum').innerHTML='<div class="row"><span>Your monthly bill</span><span class="val am">'+money(c+f)+'</span></div><div class="split"><i class="c" style="width:'+(c/tot*100)+'%"></i><i class="f" style="width:'+(f/tot*100)+'%"></i></div>'+
+   '<div class="row" style="font-size:12px"><span style="color:var(--ok)">■ cheap '+money(c)+'</span><span style="color:var(--accent)">■ frontier '+money(f)+'</span></div>'+
+   '<p style="font-size:15px;margin:8px 0 0">You sent <b>'+fc+' of 5</b> workloads to frontier. The labs\' revenue plans need huge numbers of buyers sending <i>most</i> of their work to the 20× tier. Dean doesn\'t see that happening yet.</p>'}
+ el.addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(!b)return;pick[b.dataset.i]=b.dataset.v;render()});
+ render();
+};
+
+/* ---------- L4: who breaks first + yield thermometer ---------- */
+Course.ix.stress=function(el){
+ var CO=[['Microsoft / Alphabet / Meta','Huge profitable core businesses to lean on',3],['CoreWeave (neocloud)','Heavy borrower · yields >16% (per Dean)',1],['Oracle','Borrowing · yields ≈8.5%, "junk" (per Dean)',2]],ord=[];
+ el.innerHTML=panel('Credit desk')+'<p style="margin:0 0 8px;font-size:15px">Tap in order: <b>most vulnerable first</b>.</p><div class="cards"></div><div class="res"></div>'+
+  '<div class="lbl">Yield thermometer</div><div class="thermo"><span class="pin" style="left:42.5%">ORCL ≈8.5%</span><span class="pin" style="left:80%">CRWV &gt;16%</span><span class="z" style="left:0">calm</span><span class="z" style="left:30%">junk</span><span class="z" style="left:50%">distress</span><span class="z" style="right:0">20%</span></div>'+
+  '<div class="ctl"><label>Borrow $10B at <b class="yv"></b></label><input type="range" min="3" max="20" step="0.5" value="16" aria-label="yield"></div>'+
+  '<div class="row"><span>Interest per year</span><span class="val bad iv"></span></div><p class="fine">Zone boundaries are rough and illustrative. Dean says his yields aren\'t exact. Interest = simple annual cost.</p></div></div>';
+ function render(){$(el,'.cards').innerHTML=CO.map(function(c,i){var k=ord.indexOf(i),done=ord.length===CO.length,cls=done?(k+1===c[2]?'ok':'bad'):'';
+   return'<button class="co '+cls+'" data-c="'+i+'"'+(k>=0?' disabled':'')+'><span>'+esc(c[0])+'<small>'+esc(c[1])+'</small></span><span class="rk">'+(k>=0?'#'+(k+1):'')+'</span></button>'}).join('');
+  if(ord.length===CO.length){var good=ord.every(function(i,k){return CO[i][2]===k+1});
+   $(el,'.res').innerHTML='<div class="e-fb '+(good?'ok':'bad')+'" style="margin-top:8px">'+(good?'✅ Same order as Dean. ':'❌ Dean\'s order: CoreWeave → Oracle → the giants. ')+'The neoclouds borrow the most and have no big profit cushion. Oracle is next. The giants will "cut their losses" rather than fail.</div><button class="tb" data-a="re" style="margin-top:6px">Reset</button>'}
+  else $(el,'.res').innerHTML=''}
+ var r=$(el,'input');function yv(){var y=+r.value;$(el,'.yv').textContent=y+'%';$(el,'.iv').textContent=money(1e10*y/100)}
+ r.oninput=yv;
+ el.addEventListener('click',function(e){var b=e.target.closest('[data-c],[data-a]');if(!b)return;if(b.dataset.a){ord=[];render();return}var i=+b.dataset.c;if(ord.indexOf(i)<0&&ord.length<3)ord.push(i);render()});
+ render();yv();
+};
+})();
+</script>
+<script>Course.boot({"slug": "ai-bubble-stress-test", "title": "Is the AI Build-Out a Bubble?", "video": "AI adoption is slowing: ‘There’s no use case for frontier AI’ | Dean Baker", "channel": "The Tech Report", "length": "27:52", "date": "Oct 20, 2026", "url": "https://youtu.be/a8YsC8oVpek", "learn": ["How to sanity-check a trillion-dollar forecast with napkin math", "The classic bubble tell: price vs fundamentals", "Why flat months hurt plans built on exponential growth", "The frontier-premium problem (the title's claim)", "Who's most exposed if it unwinds, and what comes after"], "ui": {"lesson": "Brief", "titleWhere": "Open position", "start": "Open desk →", "key": "Desk note", "claims": "Risk disclosure", "check": "Position check", "exam": "Stress test", "examTitle": "Stress test", "star": "★ Core thesis", "apply": "Your desk", "right": "✅ Correct.", "wrong": "❌ Missed.", "submit": "Run the stress test", "perfect": "🟢 Fully hedged. Perfect score."}, "examIntro": "Six questions. Let's see if you hold up.", "passMsg": "Solid. You've got the bear case down.", "tryMsg": "Some losses booked. Explanations are below each question.", "lessons": [{"t": "Do the arithmetic", "ts": "00:44–03:55 · 19:28–20:51", "body": "<p class=\"lede\">The trigger for the interview is a Gartner forecast, as host Isaac Pound describes it: the AI industry is on track to fall about <b>$5 trillion short<\/b> of the roughly <b>$8.5 trillion<\/b> it needs by 2030 for the build-out to make sense.<\/p>\n<p>The $8.5T, as Isaac understands it, is all the capital spending expected up to 2030 <b>plus a 12% minimum return<\/b>. Economist Dean Baker's reaction: the only surprise is that it took this long for someone to say it.<\/p>\n<p>His method is napkin math. Trillions a year is roughly <b>6% of US GDP<\/b>, while corporate profits are about <b>$3T a year<\/b>. Then he prices out subscriptions. Try it:<\/p>\n<div data-ix=\"napkin\"><\/div>\n<p>His point isn't that AI has no uses. He says there clearly are. It's that he can't find <b>who would pay<\/b> sums that big.<\/p>", "key": "Before you believe a forecast, multiply it out: how many customers, paying how much, would it take to fill the gap?", "claims": [{"k": "unverified", "t": "The Gartner figures ($5T short of $8.5T, \"80% of AI cloud operations won't exist by 2030\") are the host's summary. I didn't check the report."}, {"k": "mismatch", "t": "The video description says \"$5bn short\", but in the conversation it's $5 trillion. The course follows the conversation."}, {"k": "opinion", "t": "\"6% of GDP\" and \"$3T corporate profits\" are Dean's rough off-the-cuff numbers."}], "quiz": [{"q": "Dean's napkin math: 10 million businesses paying $20 a month comes to about…", "o": ["$2.4 billion a year", "$240 billion a year", "$2.4 trillion a year", "$24 billion a year"], "a": 0, "e": "10M × $20 × 12 ≈ $2.4B, which barely dents trillions."}, {"q": "According to the host, the $8.5T target is…", "o": ["Capex expected to 2030 plus a 12% minimum return", "OpenAI's revenue goal", "US GDP growth by 2030", "The value of all GPUs today"], "a": 0, "e": "Spending up to 2030, plus the modest return investors would expect on it."}]}, {"t": "Give me a story", "ts": "04:00–05:10 · 13:04–14:28", "body": "<p class=\"lede\">Dean compares this to the housing bubble he flagged 20 years ago. National house prices ran about <b>70% ahead of inflation<\/b>, while rents just tracked inflation.<\/p>\n<p>If there were a real housing shortage, rents would have moved too. They didn't. Price had come loose from the fundamentals, and money kept pouring in anyway.<\/p>\n<blockquote>\"Give me a story and I can see if it makes sense.\"<\/blockquote>\n<p>His AI-era fundamentals signal is a chart he attributes to <b>Ramp<\/b>: AI spending was roughly <b>flat in August and September<\/b>. That's a problem for an industry whose plans assume double-digit growth <i>every month<\/i>. Try it:<\/p>\n<div data-ix=\"growth\"><\/div>\n<p>He also waves off the \"engineers were on holiday in August\" excuse, because September was flat too.<\/p>", "key": "When the price keeps climbing but the thing underneath it (rents, real spending) doesn't move, ask for the story. No story is a warning sign.", "claims": [{"k": "unverified", "t": "The Ramp chart is described, not shown (as far as the transcript tells us). Dean says himself it isn't comprehensive."}, {"k": "opinion", "t": "\"You need 10–20% growth a month\" is his rough estimate. He says he'd need his calculator to be exact."}, {"k": "missing", "t": "No charts appear in the transcript. The growth simulator uses made-up numbers."}], "quiz": [{"q": "What made Dean suspect a housing bubble?", "o": ["Rents rose faster than prices", "Construction stopped", "Mortgage rates fell", "Prices ran far ahead of inflation while rents just tracked inflation"], "a": 3, "e": "A real shortage would have pushed rents up too. They didn't move."}, {"q": "Why do two flat months matter so much here?", "o": ["Flat spending means prices fell", "Ramp tracks only consumers", "They don't, it was the summer holidays", "The plans assume double-digit monthly growth, so flat months put them far behind"], "a": 3, "e": "With compounding, every flat month pushes the target further away."}]}, {"t": "The frontier premium problem", "star": true, "ts": "15:50–18:42 · 26:05–27:40", "body": "<p class=\"lede\">This is the line the video's title comes from. Dean thinks the labs <b>haven't shown a use case<\/b> for the thing they plan to make money on: expensive <b>frontier<\/b> models.<\/p>\n<p>His argument: cheaper models (he names DeepSeek and other Chinese models, plus the labs' own budget tiers) are <b>\"not hugely different\"<\/b> by the evaluations he's read, and they're fine for most users. Frontier models can cost <b>about 20× as much<\/b>. Cheap AI gets used, but it won't produce the huge revenue the labs need.<\/p>\n<p>He adds a trust angle: a business won't spend big on a powerful model if it worries about what it might do.<\/p>\n<p>You're the buyer now:<\/p>\n<div data-ix=\"premium\"><\/div>\n<p>What would prove Gartner wrong? Frontier AI being <b>so much better that companies happily pay 10–20× more<\/b>, for example by replacing large parts of their wage bill. He thinks AI will do huge things in the long run (by about 2040), just <b>not in the time frame<\/b> these bets need.<\/p>", "key": "A premium only works if it's clearly worth the multiple. \"Better\" isn't enough. It has to be worth 10–20× more to the buyer.", "claims": [{"k": "opinion", "t": "\"DeepSeek is not hugely different\" is Dean's reading of benchmarks. He says he's not an expert in this area."}, {"k": "unverified", "t": "\"20× the price\" is his rough figure. Real price gaps vary a lot by model and task."}, {"k": "forecast", "t": "\"Big impacts by about 2040, not by 2030\" is a forecast."}], "quiz": [{"q": "According to Dean, what would need to be true for Gartner to be wrong?", "o": ["Frontier AI is so much better that firms pay 10–20× more for it", "Interest rates fall", "Cheaper models get cheaper", "More data centres get built"], "a": 0, "e": "Not just useful: clearly worth the big price multiple."}, {"q": "Why doesn't cheap AI solve the labs' problem, in his view?", "o": ["It's slower", "It's used, but it can't produce the massive revenue they need", "It's illegal in the US", "Nobody uses it"], "a": 1, "e": "Cheap AI is fine and popular, but it doesn't add up to hundreds of billions."}]}, {"t": "Who breaks first", "ts": "06:39–09:41 · 14:28–15:50 · 18:42–19:28", "body": "<p class=\"lede\">If revenue falls short, Dean's order of pain runs from the companies that rely most on borrowing to the ones with the deepest pockets.<\/p>\n<p><b>Neoclouds<\/b> (CoreWeave is the example) are heavy borrowers. He says CoreWeave's bond yields have crossed <b>16%<\/b>, and you can't keep expanding when you have to borrow at that rate. <b>Oracle<\/b> is around <b>8.5%<\/b>, which he calls junk-bond territory. <b>Microsoft, Alphabet and Meta<\/b> have huge profitable businesses to lean on, so he expects them to <i>cut their losses<\/i> rather than fail.<\/p>\n<p>The host mentions reports that CoreWeave founders sold <b>$2–3B<\/b> of stock. Dean: when insiders head for the exit, take notice.<\/p>\n<div data-ix=\"stress\"><\/div>\n<p>As for <b>OpenAI and Anthropic<\/b>: \"they're not startups anymore\". With hundreds of billions in compute commitments starting next year, he expects that hyperscalers would buy all or part of them rather than let the expertise disappear.<\/p>", "key": "Vulnerability = how much you have to borrow ÷ how much profitable business you can fall back on.", "claims": [{"k": "unverified", "t": "Bond yields (16%, about 8.5%), the share-price drop and the $2–3B insider sales are quoted from memory. Dean says he doesn't have the exact numbers."}, {"k": "forecast", "t": "Neocloud failures and hyperscalers absorbing OpenAI or Anthropic are predictions, not events."}], "quiz": [{"q": "Why does Dean see neoclouds as the most vulnerable?", "o": ["They're heavy borrowers facing very high borrowing costs, with no big profitable core business", "They make no chips", "They're too small to matter", "They only serve China"], "a": 0, "e": "Expansion runs on debt. At around 16% yields, that stops working."}, {"q": "What does he expect for OpenAI and Anthropic if they can't pay?", "o": ["Hyperscalers take over all or parts of them", "Nothing changes", "They switch to ads", "Government bailout"], "a": 0, "e": "Their expertise is valuable, so a buyout is the likely route in his view."}]}, {"t": "After the pop", "ts": "10:02–12:37 · 20:51–26:05", "body": "<p class=\"lede\">Dean's outlook comes in two parts: <b>short-term pain<\/b>, <b>long-term good<\/b>.<\/p>\n<p><b>Short term:<\/b> AI companies drove much of the stock market's run-up, so a reality check could mean big drops, smaller 401(k)s, people spending less, and likely a recession.<\/p>\n<p><b>Long term:<\/b> like the 90s dot-com bubble, which still left us the internet, the tech stays. Companies stop doing \"let's use lots of AI\" and start <b>rationing it where it actually pays<\/b>, as CFOs ask \"what are we getting for this?\" He sees little evidence of broad productivity gains so far.<\/p>\n<p>On BlackRock's CEO warning that blocking data centres would cause a recession, Dean's reply is roughly: <i>building things nobody needs only pushes the recession back and makes it bigger<\/i>. He also suggests some \"environmental\" cancellations may really be about missing demand.<\/p>\n<p>On concentration (a few giants owning most compute), he's somewhat worried but notes tech is already concentrated, and he points to antitrust tools, like the original ruling in the 90s Microsoft case to split the operating system from applications.<\/p>", "key": "A bubble popping doesn't mean the tech was fake. It means spending resets to where it actually pays off.", "claims": [{"k": "forecast", "t": "Recession, stock-market drops and falls in 401(k)s are predictions. Dean himself says he won't \"get the crystal ball out\" on how big."}, {"k": "opinion", "t": "The suggestion that environmental reasons are a convenient cover for missing demand, and the remark about payoffs to politicians (which the host flags as \"allegedly\"), are opinion and unproven."}, {"k": "unverified", "t": "BlackRock's statement is paraphrased by the host."}], "quiz": [{"q": "What does Dean expect long-term after a correction?", "o": ["Companies use AI where it actually pays off, like after the dot-com bubble", "Only China uses AI", "Compute gets nationalised", "AI disappears"], "a": 0, "e": "The tech stays and the spending gets more disciplined."}, {"q": "What's his answer to \"stop building data centres and we get a recession\"?", "o": ["Build more in England", "Agreed, keep building", "Data centres create permanent jobs", "Building without demand just delays a bigger recession"], "a": 3, "e": "If there's no demand, building more just moves the crash later and makes it worse."}]}], "exam": [{"q": "What Gartner forecast does the interview discuss?", "o": ["AI falls ~$5T short of the ~$8.5T needed by 2030", "GPU prices fall 80%", "AI revenue hits $8.5T in 2027", "OpenAI profits by 2026"], "a": 0, "e": "About $5T short of the roughly $8.5T needed (capex plus a 12% return), as the host describes it."}, {"q": "10M businesses × $20/month is about how much a year?", "o": ["$2.4T", "$2.4B", "$240B", "$24B"], "a": 1, "e": "Tiny next to trillions, which was Dean's point."}, {"q": "Dean's housing-bubble tell was…", "o": ["Low mortgage rates", "Rents soaring", "Prices far ahead of inflation while rents only tracked inflation", "Falling construction"], "a": 2, "e": "Price came loose from the fundamentals."}, {"q": "Why are flat AI spending months (Ramp) alarming to him?", "o": ["Ramp is the only data", "Spending should fall", "The plans need double-digit monthly growth", "Holidays"], "a": 2, "e": "Flat months break the compounding the plans depend on."}, {"q": "What would make Gartner wrong, per Dean?", "o": ["Frontier AI clearly worth paying 10–20× more than cheap models", "Cheaper Chinese models", "More data centres", "Lower interest rates"], "a": 0, "e": "The frontier premium has to be clearly worth it."}, {"q": "Who does he see as most vulnerable first?", "o": ["Meta", "Microsoft", "Alphabet", "Neoclouds like CoreWeave"], "a": 3, "e": "Heavy borrowers with very high yields and no big profitable core business."}], "apply": "<span class=\"e-tag\">Apply it<\/span><h2>On the GTO Wizard desk<\/h2>\n<p class=\"lede\">One economist's bearish take, so treat it as a lens, not a forecast. A few parts do map onto your world:<\/p>\n<div class=\"e-card\"><h3>The premium test is your test too<\/h3><p>Dean's question about frontier models (\"is it worth 10–20× more than the good-enough option?\") is the question every PLO player asks about a paid solver product versus free charts, cheap tools or a friend's ranges. Useful pressure-test for a feature: <i>what does this do that's clearly worth the price multiple, for which player?<\/i> \"Better\" isn't the same as \"worth more\".<\/p><\/div>\n<div class=\"e-card\"><h3>Downloads ≠ revenue, so watch the flat months<\/h3><p>His Meta example (millions of free downloads, little money) and the flat Ramp months are a reminder to track paid conversion and spend per active user, not sign-ups. If a feature launch spikes usage but paid study time stays flat, that's your \"rents didn't move\" signal.<\/p><\/div>\n<div class=\"e-card\"><h3>Route your agents like a CFO<\/h3><p>For your own AI agents: send routine jobs (summaries, tagging, first drafts) to cheaper models and save frontier models for the hard ones. That's the \"use AI where it makes sense\" rationing Dean describes, and it keeps token bills sane.<\/p><\/div>\n<div class=\"e-card\"><h3>Keep the stack swappable<\/h3><p>If he's even partly right, providers could get repriced, consolidated or acquired. Keeping prompts, evals and agent tools model-agnostic makes any of that a config change rather than a rewrite. It's cheap insurance whatever happens.<\/p><\/div>"});</script>
+</body></html>
