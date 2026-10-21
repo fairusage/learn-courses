@@ -1,0 +1,432 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark">
+<title>Your Attention Is the New Bottleneck</title>
+<style>/* ===== Shared course engine: STRUCTURE ONLY. Look & feel comes from each course's theme.css ===== */
+:root{
+ --bg:#fafafa;--surface:#fff;--ink:#1a1a1a;--muted:#666;--line:#e2e2e2;--accent:#3b5bdb;--accent-ink:#fff;--accent-soft:#e8ecfd;
+ --ok:#1b8a52;--ok-soft:#e3f5ea;--bad:#c83232;--bad-soft:#fbe7e7;--warn:#8a5a00;--warn-soft:#fff3d6;
+ --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-head:var(--font-body);--font-ui:var(--font-body);
+ --radius:12px;--maxw:680px;--nav-h:72px}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--surface:#1b1b1b;--ink:#eee;--muted:#9a9a9a;--line:#2c2c2c;--accent:#8ea2ff;--accent-ink:#111;--accent-soft:#232a45;--ok:#4fd08f;--ok-soft:#12301f;--bad:#ff7d7d;--bad-soft:#3a1717;--warn:#ffc760;--warn-soft:#33270e}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:17px/1.6 var(--font-body);background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;overflow-x:hidden}
+h1,h2,h3{font-family:var(--font-head);line-height:1.2}
+.e-top{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 16px 8px;border-bottom:1px solid var(--line);font-family:var(--font-ui)}
+.e-bar{height:5px;background:var(--line);border-radius:9px;overflow:hidden}.e-bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.e-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:5px;letter-spacing:.02em}
+.e-main{max-width:var(--maxw);margin:0 auto;padding:18px 16px calc(var(--nav-h) + 40px)}
+.e-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:10px;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.e-btn{font:600 16px var(--font-ui);border:0;border-radius:var(--radius);padding:13px 18px;min-width:120px;min-height:48px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.e-btn.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line)}.e-btn[disabled]{opacity:.4;cursor:default}
+.e-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:14px 0}
+.e-tag{display:inline-block;font:600 12px var(--font-ui);padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:0 6px 6px 0;vertical-align:middle}
+.e-star{background:#ffd54a;color:#3d2e00}
+.e-key{border:1px solid var(--ok);background:var(--ok-soft);border-radius:var(--radius);padding:12px 14px;margin:16px 0}
+.e-claims{background:var(--warn-soft);border-radius:var(--radius);padding:10px 14px;margin:14px 0;font-size:15px}
+.e-claims ul{margin:.3em 0 0;padding-left:0;list-style:none}.e-claims li{margin:6px 0}
+.e-claim{display:inline-block;font:700 10.5px var(--font-ui);letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;margin-right:6px;border:1px solid currentColor;color:var(--warn)}
+.e-claim[data-k=promo]{color:var(--bad)}.e-claim[data-k=speculation]{color:var(--accent)}.e-claim[data-k=missing]{color:var(--muted)}
+.e-opt{display:block;width:100%;text-align:left;font:16px/1.4 var(--font-ui);color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:8px 0;cursor:pointer;min-height:48px}
+.e-opt:hover:not([disabled]){border-color:var(--accent)}.e-opt[disabled]{cursor:default}
+.e-opt.ok{border-color:var(--ok);background:var(--ok-soft)}.e-opt.bad{border-color:var(--bad);background:var(--bad-soft)}.e-opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.e-fb{border-radius:10px;padding:10px 12px;margin-top:6px;font:15px/1.45 var(--font-ui)}.e-fb.ok{background:var(--ok-soft)}.e-fb.bad{background:var(--bad-soft)}
+.e-score{font:800 44px var(--font-head);color:var(--accent);margin:.1em 0}
+.e-muted{color:var(--muted)}.e-small{font-size:14px}
+.ix{margin:18px 0}
+a{color:var(--accent)}
+img,svg,canvas{max-width:100%}
+
+/* ---- course theme ---- */
+/* THEME: "The Attention Ledger" — an editorial / data-viz broadsheet.
+   Mood: calm, thoughtful, a little old-world (Playfair 1786) meets modern data journalism.
+   Palette: newsprint + ink, Playfair-style hand-tinted vermilion & ochre lines. Serif headlines, sans UI. */
+:root{--bg:#f3ede1;--surface:#fbf8f1;--ink:#1f1b16;--muted:#6f6556;--line:#d9cfbd;--accent:#b8391f;--accent-ink:#fff8ee;--accent-soft:#f3dccf;
+ --ochre:#c08a1e;--steel:#3b5a76;--ok:#2f7a4a;--ok-soft:#e2eedc;--bad:#b8391f;--bad-soft:#f6e0d8;--warn:#8a5d00;--warn-soft:#f1e6c9;
+ --font-head:"Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif",Georgia,serif;--font-body:Charter,"Bitstream Charter","Noto Serif",Georgia,serif;
+ --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--radius:4px}
+@media (prefers-color-scheme:dark){:root{--bg:#16130f;--surface:#1f1b16;--ink:#ece3d2;--muted:#a3977f;--line:#3a3329;--accent:#ef7a5a;--accent-ink:#1a120c;--accent-soft:#3a221a;
+ --ochre:#e0b24f;--steel:#8fb3d4;--ok:#7fc794;--ok-soft:#1d2d20;--bad:#ef7a5a;--bad-soft:#38201a;--warn:#e9c46a;--warn-soft:#2e2615}}
+body{font-size:17.5px;line-height:1.65}
+.e-top{background:var(--bg);border-bottom:3px double var(--line)}
+.e-meta{font-variant:small-caps;letter-spacing:.08em;font-size:13px}
+.e-bar{height:3px;border-radius:0}.e-bar>i{background:linear-gradient(90deg,var(--ochre),var(--accent))}
+.e-nav{border-top:3px double var(--line)}
+.e-btn{border-radius:2px;letter-spacing:.02em}
+.e-tag{border-radius:0;background:none;color:var(--accent);border-bottom:2px solid var(--accent);padding:0 0 1px;font-variant:small-caps;letter-spacing:.1em;font-size:13px}
+.e-star{background:var(--ochre);color:#1b1407;border:0;padding:1px 8px}
+h2{font-size:28px;font-weight:600;margin:.2em 0 .5em;letter-spacing:-.01em}
+.e-lesson-head{border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:14px}
+.e-lesson-head h2{margin-bottom:.15em}
+.lede{font-size:19px;line-height:1.55}
+.e-body>.lede:first-child::first-letter{font-family:var(--font-head);float:left;font-size:3.3em;line-height:.85;padding:4px 8px 0 0;color:var(--accent)}
+blockquote{margin:20px 0;padding:6px 0 6px 16px;border-left:3px solid var(--accent);font:italic 21px/1.4 var(--font-head)}
+.e-key{border:0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background:none;border-radius:0;padding:10px 0;font-family:var(--font-head);font-size:18px}
+.e-key b{font-variant:small-caps;letter-spacing:.06em;color:var(--accent)}
+.e-claims{border-radius:0;border-left:3px solid var(--ochre);font-family:var(--font-ui);font-size:14.5px}
+.e-claims>b{font-variant:small-caps;letter-spacing:.08em}
+.e-card{border-radius:2px;box-shadow:0 1px 0 var(--line)}
+.e-opt{border-radius:2px;border-width:1.5px}
+.e-score{color:var(--accent)}
+/* masthead / title page */
+.mast{text-align:center;border-bottom:3px double var(--ink);padding-bottom:8px;margin-bottom:12px}
+.mast .name{font:700 34px/1 var(--font-head);letter-spacing:-.01em}
+.mast .dateline{display:flex;justify-content:space-between;font:12px var(--font-ui);color:var(--muted);border-top:1px solid var(--ink);margin-top:8px;padding-top:4px;font-variant:small-caps;letter-spacing:.08em}
+.headline{font:600 30px/1.15 var(--font-head);margin:10px 0 6px;letter-spacing:-.01em}
+.dek{font:italic 18px/1.45 var(--font-head);color:var(--muted);margin:0 0 10px}
+.byline{font:13px var(--font-ui);color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin:10px 0}
+.byline a{font-weight:600}
+.cols{columns:2 260px;column-gap:24px;column-rule:1px solid var(--line)}
+.cols li{break-inside:avoid;margin:4px 0}
+.toc{list-style:none;padding:0;margin:0;font-family:var(--font-head)}.toc li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dotted var(--line)}
+.toc .n{color:var(--accent);font-weight:700;min-width:1.4em}
+.fig-cap{font:12.5px/1.4 var(--font-ui);color:var(--muted);margin-top:4px}
+.fig-cap b{color:var(--ink);font-variant:small-caps;letter-spacing:.06em}
+/* shared interactive chrome: a "figure" box */
+.fig{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 0;margin:20px 0;font-family:var(--font-ui);font-size:15px}
+.fig h4{margin:0 0 8px;font:700 13px var(--font-ui);letter-spacing:.1em;text-transform:uppercase}
+.fig h4 span{color:var(--accent)}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden;margin:4px 0 8px}
+.seg button{font:600 14px var(--font-ui);padding:8px 12px;border:0;background:var(--surface);color:var(--ink);cursor:pointer;min-height:40px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.chip{font:600 14px var(--font-ui);padding:8px 11px;margin:3px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:2px;cursor:pointer;min-height:40px}
+.chip.ok{border-color:var(--ok);background:var(--ok-soft)}.chip.bad{border-color:var(--bad);background:var(--bad-soft)}.chip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.note{font-size:13px;color:var(--muted);font-style:italic}
+.big{font:700 26px var(--font-head)}
+/* budget */
+.meter{height:26px;border:1.5px solid var(--ink);position:relative;overflow:hidden;background:repeating-linear-gradient(45deg,transparent 0 6px,var(--line) 6px 7px)}
+.meter i{position:absolute;top:0;bottom:0;left:0;background:var(--steel);transition:width .25s}
+.over{font:700 13px var(--font-ui);color:var(--accent);margin-top:4px}
+.pile{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0;min-height:14px}.pile b{width:12px;height:12px;background:var(--steel);display:block}.pile b.un{background:none;border:1.5px solid var(--accent)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.stats div{border-left:2px solid var(--line);padding-left:8px}.stats small{display:block;color:var(--muted);font-size:12px}
+/* table / chart */
+.ledger{width:100%;border-collapse:collapse;font:14px var(--font-ui);font-variant-numeric:tabular-nums}
+.ledger th,.ledger td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}.ledger th{font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.ledger td:first-child,.ledger th:first-child{text-align:left}
+.timer{font:600 13px var(--font-ui);color:var(--muted)}
+/* reply */
+.wall{max-height:150px;overflow:auto;border:1px solid var(--line);background:var(--surface);padding:10px;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--muted)}
+.bubble{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--steel);padding:10px 12px;margin:8px 0}
+.bubble.me{border-left-color:var(--accent)}
+.flow{display:block;margin:6px auto}
+/* lab */
+.lab canvas{width:100%;height:auto;display:block;border:1.5px solid var(--ink);background:var(--surface);touch-action:pan-y}
+.pipe{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0}.pipe .arrow{color:var(--muted)}
+.pipe .stage{font:600 13px var(--font-ui);padding:6px 9px;border:1.5px solid var(--ink);border-radius:2px;background:var(--surface);color:var(--ink);cursor:pointer;min-height:36px}
+.pipe .stage.off{opacity:.45;text-decoration:line-through}
+.verdict{padding:8px 10px;margin-top:6px}.verdict.ok{background:var(--ok-soft)}.verdict.bad{background:var(--bad-soft)}
+/* triage */
+.pr{border:1px solid var(--line);background:var(--surface);padding:10px 12px;margin:8px 0}
+.pr .ttl{font-weight:600}.pr .path{font:12px ui-monospace,Menlo,monospace;color:var(--muted)}
+.pr .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.pr.done{opacity:.95}.pr .res{font-size:13.5px;margin-top:6px}
+.artifact{border:2px solid var(--ink);background:var(--surface);margin-top:12px}
+.artifact header{background:var(--ink);color:var(--bg);padding:8px 12px;font:700 13px var(--font-ui);letter-spacing:.06em;text-transform:uppercase}
+.artifact section{padding:8px 12px;border-bottom:1px solid var(--line)}.artifact section h5{margin:0 0 3px;font:700 11px var(--font-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mock{border:1px dashed var(--muted);padding:10px;text-align:center}.mock .gh{display:inline-block;background:#24292f;color:#fff;padding:7px 12px;border-radius:6px;font:600 13px var(--font-ui)}
+.toast{display:inline-block;margin-top:6px;font-size:12px;background:var(--ok-soft);padding:3px 8px}
+/* ladder */
+.ladder{display:flex;flex-direction:column-reverse;gap:0;border-left:4px solid var(--ink);border-right:4px solid var(--ink);margin:8px auto;max-width:320px}
+.rung{border-top:4px solid var(--ink);padding:9px 12px;font:600 15px var(--font-ui);display:flex;justify-content:space-between;transition:background .2s}
+.rung:last-child{border-top:4px solid var(--ink)}.rung.lit{background:var(--accent);color:var(--accent-ink)}
+.rung small{font-weight:400;opacity:.8}
+.scn{font:italic 18px/1.4 var(--font-head);margin:8px 0}
+/* apply */
+.apply-h{margin-top:.3em}
+.mylist label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dotted var(--line);font:15px var(--font-ui);cursor:pointer}
+.mylist input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin-top:2px}
+.mylist textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+
+.e-opt.sel{border-color:var(--ink);background:var(--surface);box-shadow:inset 4px 0 0 var(--ink)}
+.rung{transition:none}
+</style></head><body>
+<script>/* ===== Shared course engine: plumbing only (nav, swipe, progress, quizzes, exam, claims, persistence, interactive mounting) =====
+   Courses provide: C (content), theme.css, interactives.js registering Course.ix.<name> = function(el, api){...; return cleanupFn?} */
+var Course=(function(){
+ var ix={},hooks={},C,pages=[],cur=0,st={quiz:{},exam:{ans:{},done:false}},cleanups=[],app,KEY;
+ var UI={start:'Start →',next:'Next →',back:'← Back',done:'Done ✓',lesson:'Lesson',check:'Quick check',exam:'Final exam',apply:'Apply it',titleWhere:'Start',
+  key:'Key takeaway',claims:'Claim check',right:'✅ Nice!',wrong:'❌ Not quite.',submit:'Check my score',missed:'Missed:',perfect:'🎉 Perfect run. Nicely done!',retry:'Retry exam',star:'★ Most important',examTitle:'Final exam'};
+ var CLAIM={unverified:'Unverified',hype:'Hype',speculation:'Speculation',promo:'Ad',missing:'Not in transcript'};
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function save(){try{localStorage.setItem(KEY,JSON.stringify({cur:cur,st:st}))}catch(e){}}
+ function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){cur=Math.min(s.cur||0,pages.length-1);st=s.st||st;}}catch(e){}}
+ function claimsHtml(list){if(!list||!list.length)return'';return'<div class="e-claims"><b>'+UI.claims+'</b><ul>'+list.map(function(f){return'<li><span class="e-claim" data-k="'+f.k+'">'+(CLAIM[f.k]||f.k)+'</span>'+esc(f.t)+'</li>'}).join('')+'</ul></div>'}
+ function optBtn(o,cls,attrs,dis){return'<button class="e-opt '+cls+'" '+attrs+(dis?' disabled':'')+'>'+esc(o)+'</button>'}
+ function renderQuiz(qs,prefix){var h='';qs.forEach(function(q,qi){var k=prefix+'_'+qi,a=st.quiz[k];
+   h+='<div class="e-card e-q"><h3>'+(qi+1)+'. '+esc(q.q)+'</h3>';
+   q.o.forEach(function(o,oi){var c='';if(a!==undefined){if(oi===q.a)c='ok';else if(oi===a)c='bad';}h+=optBtn(o,c,'data-q="'+k+'" data-o="'+oi+'"',a!==undefined)});
+   if(a!==undefined)h+='<div class="e-fb '+(a===q.a?'ok':'bad')+'"><b>'+(a===q.a?UI.right:UI.wrong)+'</b> '+esc(q.e)+'</div>';
+   h+='</div>'});return h}
+ function renderExam(){var E=st.exam,h='<span class="e-tag">'+UI.examTitle+'</span><h2>'+esc(C.examIntro||'Final exam')+'</h2>';
+  if(E.done){var sc=0,miss=[];C.exam.forEach(function(q,i){if(E.ans[i]===q.a)sc++;else miss.push(i)});
+   h+='<div class="e-card e-result" id="e-result"><div class="e-small e-muted">Your score</div><div class="e-score">'+sc+' / '+C.exam.length+'</div>'+
+   (miss.length?'<p><b>'+UI.missed+'</b></p><ul>'+miss.map(function(i){return'<li>Q'+(i+1)+': '+esc(C.exam[i].q)+'</li>'}).join('')+'</ul>':'<p>'+UI.perfect+'</p>')+
+   '<p class="e-small e-muted">'+esc(sc>=C.exam.length-1?(C.passMsg||'Great job.'):(C.tryMsg||'Good effort. Explanations are below each question.'))+'</p><button class="e-btn sec" data-act="retry">'+UI.retry+'</button></div>';}
+  C.exam.forEach(function(q,i){var a=E.ans[i];h+='<div class="e-card e-q"><h3>Q'+(i+1)+'. '+esc(q.q)+'</h3>';
+   q.o.forEach(function(o,oi){var c='';if(E.done){if(oi===q.a)c='ok';else if(oi===a)c='bad';}else if(oi===a)c='sel';h+=optBtn(o,c,'data-ex="'+i+'" data-o="'+oi+'"',E.done)});
+   if(E.done)h+='<div class="e-fb '+(a===q.a?'ok':'bad')+'">'+(a===q.a?'✅ ':'❌ ')+esc(q.e)+'</div>';h+='</div>'});
+  if(!E.done){var n=Object.keys(E.ans).length;h+='<button class="e-btn" style="width:100%" data-act="submit"'+(n<C.exam.length?' disabled':'')+'>'+UI.submit+' ('+n+'/'+C.exam.length+')</button>';}
+  return h}
+ function render(keepScroll){
+  cleanups.forEach(function(f){try{f()}catch(e){console.error(e)}});cleanups=[];
+  var p=pages[cur],h='',y=window.scrollY;
+  if(p.type==='title')h=(hooks.title?hooks.title(C):'<h1>'+esc(C.title)+'</h1>');
+  else if(p.type==='lesson'){var l=C.lessons[p.i];
+   h='<div class="e-lesson-head"><span class="e-tag">'+UI.lesson+' '+(p.i+1)+' / '+C.lessons.length+'</span>'+(l.star?'<span class="e-tag e-star">'+UI.star+'</span>':'')+(l.ts?'<span class="e-small e-muted">'+esc(l.ts)+'</span>':'')+'<h2>'+esc(l.t)+'</h2></div>'+
+     '<div class="e-body">'+l.body+'</div><div class="e-key"><b>'+UI.key+':</b> '+esc(l.key)+'</div>'+claimsHtml(l.claims);}
+  else if(p.type==='quiz'){var l=C.lessons[p.i];h='<span class="e-tag">'+UI.check+' · '+UI.lesson+' '+(p.i+1)+'</span><h2>'+esc(l.t)+'</h2>'+renderQuiz(l.quiz,p.i);}
+  else if(p.type==='exam')h=renderExam();
+  else if(p.type==='apply')h=C.apply;
+  app.innerHTML=h;app.setAttribute('data-page',p.type);document.body.setAttribute('data-page',p.type);
+  app.querySelectorAll('[data-ix]').forEach(function(el){var n=el.getAttribute('data-ix');el.classList.add('ix','ix-'+n);
+   if(ix[n]){try{var c=ix[n](el,api);if(typeof c==='function')cleanups.push(c);el.setAttribute('data-ix-ready','1')}catch(e){console.error('ix '+n,e)}}else console.error('missing interactive: '+n)});
+  document.getElementById('e-bar').style.width=(cur/(pages.length-1)*100)+'%';
+  document.getElementById('e-count').textContent=(cur+1)+' / '+pages.length;
+  document.getElementById('e-where').textContent={title:UI.titleWhere,lesson:UI.lesson+' '+((p.i||0)+1),quiz:UI.check,exam:UI.exam,apply:UI.apply}[p.type];
+  document.getElementById('e-back').disabled=cur===0;var nx=document.getElementById('e-next');nx.disabled=cur===pages.length-1;
+  nx.textContent=cur===0?UI.start:(cur===pages.length-1?UI.done:UI.next);
+  window.scrollTo(0,keepScroll?y:0);save();
+ }
+ function go(d){var n=cur+d;if(n<0||n>=pages.length)return;cur=n;render()}
+ var api={go:go,esc:esc,save:save,state:function(){return st},store:function(k,v){if(v===undefined)return(st.ix||{})[k];st.ix=st.ix||{};st.ix[k]=v;save()}};
+ function boot(data){C=data;Object.assign(UI,C.ui||{});KEY='course:'+(C.slug||C.title);
+  pages=[{type:'title'}];C.lessons.forEach(function(l,i){pages.push({type:'lesson',i:i});if(l.quiz&&l.quiz.length)pages.push({type:'quiz',i:i})});
+  pages.push({type:'exam'});if(C.apply)pages.push({type:'apply'});
+  document.body.insertAdjacentHTML('afterbegin','<div class="e-top"><div class="e-bar"><i id="e-bar"></i></div><div class="e-meta"><span id="e-where"></span><span id="e-count"></span></div></div><main class="e-main" id="e-app"></main><div class="e-nav"><button class="e-btn sec" id="e-back">'+UI.back+'</button><button class="e-btn" id="e-next">'+UI.next+'</button></div>');
+  app=document.getElementById('e-app');
+  document.getElementById('e-back').onclick=function(){go(-1)};document.getElementById('e-next').onclick=function(){go(1)};
+  document.addEventListener('keydown',function(e){var t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)});
+  var sx=0,sy=0,ok=false;
+  document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=!e.target.closest('[data-noswipe],input,canvas')},{passive:true});
+  document.addEventListener('touchend',function(e){if(!ok)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))go(dx<0?1:-1)},{passive:true});
+  app.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled||b.closest('[data-ix]'))return;
+   if(b.dataset.q!==undefined){st.quiz[b.dataset.q]=+b.dataset.o;render(true)}
+   else if(b.dataset.ex!==undefined){st.exam.ans[b.dataset.ex]=+b.dataset.o;render(true)}
+   else if(b.dataset.act==='submit'){st.exam.done=true;render()}
+   else if(b.dataset.act==='retry'){st.exam={ans:{},done:false};render()}
+   else if(b.dataset.act==='start'){go(1)}});
+  load();render();
+ }
+ return {ix:ix,hooks:hooks,boot:boot,esc:esc};
+})();
+</script>
+<script>/* ---- course interactives ---- */
+/* DESIGN BRIEF
+   Mood: calm, editorial, data-literate, a little old-world.
+   Metaphor: a broadsheet called "The Attention Ledger". Lessons are numbered articles, interactives are numbered figures,
+     claim checks are the "fact-check desk", and the palette is borrowed from Playfair's hand-tinted 1786 charts (vermilion, ochre, steel).
+   Interactives (one per idea):
+     L1 budget   - slider of agents vs a fixed attention budget, raw output vs decision artifacts  -> "attention is the bottleneck"
+     L2 playfair - find the same answer in a table, then a chart, and compare your times      -> "a representation lets you think new thoughts"
+     L3 reply    - pick a reply to a wall of text; step-through, then a diagram                 -> "I didn't read that" + Mermaid rung
+     L4 lab      - molecule toy; switch off the physics/clarity reviewers to see it go wrong   -> builder + reviewer sub-agents
+     L5 triage   - sort an overnight PR queue by Ray's leave-it-to-me domains, then an artifact -> decision artifacts
+     L6 ladder   - scenarios mapped to writing/diagram/HTML/video                               -> the four rungs
+     Apply mylist - builds a copyable "leave it to me" brief for a GTO Wizard PM
+   Honesty: all numbers and mock outputs are labelled illustrative in the UI. */
+/* Bespoke interactives for "Your Attention Is the New Bottleneck". Each one teaches one idea from the video.
+   Registered on Course.ix; the engine mounts them into <div data-ix="name"> and calls any returned cleanup fn. */
+(function(){
+var esc=Course.esc;
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function $(el,s){return el.querySelector(s)}
+function $$(el,s){return Array.prototype.slice.call(el.querySelectorAll(s))}
+
+/* ---------- Title page: a broadsheet masthead + Playfair-style hero chart ---------- */
+Course.hooks.title=function(C){
+ var W=360,H=170,pts=function(f){var a=[];for(var i=0;i<=24;i++){var x=20+i*(W-40)/24;a.push([x,f(i/24)])}return a};
+ var out=pts(function(t){return 150-118*Math.pow(t,2.2)}),att=pts(function(t){return 104-4*Math.sin(t*6)});
+ var line=function(p){return p.map(function(q,i){return(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(' ')};
+ var area='M'+out.map(function(q,i){return q[0].toFixed(1)+' '+Math.min(q[1],att[i][1]).toFixed(1)}).join(' L')+' L'+att.slice().reverse().map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(' L')+'Z';
+ var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Illustrative chart: agent output rises past your flat attention">'+
+  '<g stroke="var(--line)" stroke-width="1">'+[40,70,100,130].map(function(y){return'<line x1="20" x2="'+(W-20)+'" y1="'+y+'" y2="'+y+'"/>'}).join('')+'</g>'+
+  '<path d="'+area+'" fill="var(--accent)" opacity=".18"/>'+
+  '<path d="'+line(att)+'" fill="none" stroke="var(--steel)" stroke-width="2.5"/>'+
+  '<path d="'+line(out)+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'+
+  '<text x="26" y="96" font-size="11" fill="var(--steel)" font-family="var(--font-ui)">Your attention</text>'+
+  '<text x="'+(W-128)+'" y="30" font-size="11" fill="var(--accent)" font-family="var(--font-ui)">What agents produce</text>'+
+  '<text x="'+(W-120)+'" y="78" font-size="11" font-style="italic" fill="var(--ink)" font-family="var(--font-head)">unreviewed</text>'+
+  '<line x1="20" x2="'+(W-20)+'" y1="152" y2="152" stroke="var(--ink)"/><text x="'+(W-20)+'" y="166" text-anchor="end" font-size="10" fill="var(--muted)" font-family="var(--font-ui)">time →</text></svg>';
+ return '<div class="mast"><div class="name">The Attention Ledger</div><div class="dateline"><span>Wed · 21 Oct 2026</span><span>Edition for Ignas</span><span>~15 min read</span></div></div>'+
+  '<div class="headline">'+esc(C.title)+'</div><p class="dek">Agents are cheap. Your attention isn\'t. A short course on turning agent output into things you can decide on fast.</p>'+
+  '<figure style="margin:0">'+svg+'<figcaption class="fig-cap"><b>Fig. 1</b> In the spirit of Playfair\'s 1786 charts. Illustrative shape, not data from the video.</figcaption></figure>'+
+  '<div class="byline">From the video <a href="'+C.url+'" target="_blank" rel="noopener">“'+esc(C.video)+'”</a> · '+esc(C.channel)+' · '+esc(C.length)+' · '+esc(C.date)+'</div>'+
+  '<h3>In this edition you\'ll learn</h3><ul class="cols">'+C.learn.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
+  '<div class="e-card"><ul class="toc">'+C.lessons.map(function(l,i){return'<li><span class="n">'+(i+1)+'</span><span>'+esc(l.t)+(l.star?' <span class="e-tag e-star">★ most important</span>':'')+'</span></li>'}).join('')+'</ul></div>'+
+  '<div class="e-claims"><b>Note from the fact-check desk</b><br>The video leans on screen demos (diagrams, interactive pages, AI-made videos) that a transcript can\'t capture. The interactives here are fresh toys built to teach the same ideas. Speaker claims are tagged <span class="e-claim" data-k="unverified">Unverified</span><span class="e-claim" data-k="hype">Hype</span><span class="e-claim" data-k="speculation">Speculation</span><span class="e-claim" data-k="promo">Ad</span>. Use ← → or swipe.</div>';
+};
+
+/* ---------- L1: attention budget simulator ---------- */
+Course.ix.budget=function(el){
+ var PER=4,RAW=15,ART=4,BUD=240,mode='raw';
+ el.innerHTML='<div class="fig" data-noswipe><h4>Fig. 2 · <span>Your attention budget</span></h4>'+
+  '<label>Agents working for you: <b class="n">3</b></label><input type="range" min="1" max="30" value="3" aria-label="number of agents">'+
+  '<div class="seg"><button data-m="raw" class="on">Raw output</button><button data-m="art">Decision artifacts</button></div>'+
+  '<div class="meter"><i></i></div><div class="over"></div><div class="pile"></div><div class="stats"></div>'+
+  '<p class="note">Toy numbers: each agent produces 4 outputs a day, raw output takes 15 min to review and an artifact takes 4 min, and you have 4 focused hours. Only the shape matters.</p></div>';
+ var r=$(el,'input');
+ function upd(){var a=+r.value,tot=a*PER,per=mode==='raw'?RAW:ART,need=tot*per,can=Math.min(tot,Math.floor(BUD/per)),un=tot-can;
+  $(el,'.n').textContent=a;$(el,'.meter i').style.width=Math.min(100,need/BUD*100)+'%';
+  $(el,'.over').textContent=need>BUD?'+'+(need-BUD)+' min over budget':'Within budget ✓';
+  var p='';for(var i=0;i<Math.min(tot,120);i++)p+='<b class="'+(i<can?'':'un')+'"></b>';$(el,'.pile').innerHTML=p;
+  $(el,'.stats').innerHTML='<div><small>Outputs / day</small><span class="big">'+tot+'</span></div><div><small>You can review</small><span class="big">'+can+'</span></div>'+
+   '<div><small>Left unreviewed</small><span class="big" style="color:var(--accent)">'+un+'</span></div><div><small>Extra token cost</small><span class="big">'+(mode==='art'?'tiny':'—')+'</span></div>'}
+ r.oninput=upd;
+ $$(el,'.seg button').forEach(function(b){b.onclick=function(){mode=b.dataset.m;$$(el,'.seg button').forEach(function(x){x.classList.toggle('on',x===b)});upd()}});
+ upd();
+};
+
+/* ---------- L2: Playfair table vs chart race ---------- */
+Course.ix.playfair=function(el){
+ var Y=[],A=[60,62,65,70,74,77,79,80,80,79,77,74,70,66,62,58,55],B=[30,33,37,41,46,51,56,61,66,71,76,80,84,88,91,94,96];
+ for(var i=0;i<17;i++)Y.push(1700+5*i);
+ var CH=[1740,1745,1750,1755,1760,1765],ANS=1755,view='table',t0={},res={};
+ el.innerHTML='<div class="fig" data-noswipe><h4>Fig. 3 · <span>Same numbers, two views</span></h4>'+
+  '<div class="seg"><button data-v="table" class="on">Table</button><button data-v="chart">Chart</button></div>'+
+  '<div class="view"></div><p style="margin:10px 0 4px"><b>In which year does Exports overtake Imports for the first time?</b></p><div class="chips"></div><div class="timer"></div>'+
+  '<p class="note">Made-up numbers in Playfair\'s style. Solve it in one view, then switch and compare your times.</p></div>';
+ function table(){var h='<table class="ledger"><tr><th>Year</th><th>Imports</th><th>Exports</th></tr>';for(var i=0;i<17;i++)h+='<tr><td>'+Y[i]+'</td><td>'+A[i]+'</td><td>'+B[i]+'</td></tr>';return h+'</table>'}
+ function chart(){var W=340,H=200,x=function(i){return 30+i*(W-40)/16},y=function(v){return H-24-(v-20)*(H-40)/85};
+  var pl=function(s){return s.map(function(v,i){return(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)}).join(' ')};
+  var top=[],bot=[];for(var i=10;i<17;i++){top.push(x(i).toFixed(1)+' '+y(Math.max(A[i],B[i])).toFixed(1));bot.unshift(x(i).toFixed(1)+' '+y(Math.min(A[i],B[i])).toFixed(1))}
+  var g='';[40,60,80,100].forEach(function(v){g+='<line x1="30" x2="'+(W-10)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="26" y="'+(y(v)+4)+'" font-size="10" text-anchor="end" fill="var(--muted)">'+v+'</text>'});
+  for(var j=0;j<17;j+=4)g+='<text x="'+x(j)+'" y="'+(H-8)+'" font-size="10" text-anchor="'+(j===16?'end':j===0?'start':'middle')+'" fill="var(--muted)">'+Y[j]+'</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" font-family="var(--font-ui)">'+g+'<path d="M'+top.join(' L')+' L'+bot.join(' L')+'Z" fill="var(--accent)" opacity=".18"/>'+
+   '<path d="'+pl(A)+'" fill="none" stroke="var(--ochre)" stroke-width="2.5"/><path d="'+pl(B)+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'+
+   '<text x="'+x(1)+'" y="'+(y(A[1])-6)+'" font-size="11" fill="var(--ochre)">Imports</text><text x="'+x(1)+'" y="'+(y(B[1])+14)+'" font-size="11" fill="var(--accent)">Exports</text></svg>'}
+ function chips(){var r=res[view];$(el,'.chips').innerHTML=CH.map(function(c){var cls=r&&r.t&&c===ANS?'ok':(r&&r.wrong&&r.wrong.indexOf(c)>=0?'bad':'');return'<button class="chip '+cls+'" data-y="'+c+'">'+c+'</button>'}).join('')}
+ function timer(){var s=[];['table','chart'].forEach(function(v){if(res[v]&&res[v].t)s.push((v==='table'?'Table':'Chart')+': '+res[v].t.toFixed(1)+'s')});
+  $(el,'.timer').innerHTML=s.join(' · ')+(res.table&&res.table.t&&res.chart&&res.chart.t?' · <b style="color:var(--ink)">Same data. The chart makes the crossing jump out.</b>':(s.length?' · now try the other view →':''))}
+ function show(v){view=v;$$(el,'.seg button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});$(el,'.view').innerHTML=v==='table'?table():chart();
+  if(!t0[v])t0[v]=performance.now();res[v]=res[v]||{wrong:[]};chips();timer()}
+ $$(el,'.seg button').forEach(function(b){b.onclick=function(){show(b.dataset.v)}});
+ el.addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;var r=res[view];if(r.t)return;var yv=+c.dataset.y;
+  if(yv===ANS)r.t=(performance.now()-t0[view])/1000;else r.wrong.push(yv);chips();timer()});
+ show('table');
+};
+
+/* ---------- L3: "I didn't read that" reply picker → step-through → diagram ---------- */
+Course.ix.reply=function(el){
+ var WALL='Summary of changes: Refactored webhook ingestion into a queue-backed pipeline (WebhookIngestor → EventQueue → WorkerPool). Added idempotency keys derived from provider event id + account id, stored in a 72h TTL table. Retries use exponential backoff with full jitter (base 2s, cap 5m, max 8 attempts) and move to a dead-letter queue after exhaustion. Signature verification moved before enqueue to reject spoofed events early. Migrated 3 call sites, deprecated handleWebhookSync(), added 14 tests (2 flaky on CI, quarantined). Feature flag webhook_v2 defaults off; rollout 5% → 25% → 100% over a week. Open questions: DLQ alerting owner? Should replays bypass the flag? Also bumped http-client minor version and tidied logging…';
+ var STEPS=['<b>What changed:</b> payment webhooks now go into a queue instead of being handled on the spot.','<b>Why:</b> if processing fails, it retries safely and never processes the same event twice.','<b>Safety:</b> fake events are rejected before they enter the queue, and it\'s behind a flag that\'s off by default.','<b>What I need from you:</b> who gets alerted when an event fails for good? And should replays skip the flag?'];
+ el.innerHTML='<div class="fig"><h4>Fig. 4 · <span>The one-line trick</span></h4><div class="wall" data-noswipe>'+esc(WALL)+'</div>'+
+  '<p style="margin:10px 0 4px">Your reply:</p><button class="e-opt" data-r="a">“I\'m confused, can you explain?”</button><button class="e-opt" data-r="b">“I didn\'t read that. Take me through it step by step.”</button><div class="out"></div>'+
+  '<p class="note">Mock responses that illustrate Ray\'s tip. Not real model output.</p></div>';
+ var out=$(el,'.out'),k=0;
+ function diagram(){var bx=function(x,y,t,c){return'<rect x="'+x+'" y="'+y+'" width="96" height="30" fill="var(--surface)" stroke="'+(c||'var(--ink)')+'" stroke-width="1.5"/><text x="'+(x+48)+'" y="'+(y+19)+'" font-size="11" text-anchor="middle" fill="var(--ink)">'+t+'</text>'};
+  var ar=function(x1,y1,x2,y2,l){return'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ah)"/>'+(l?'<text x="'+((x1+x2)/2+4)+'" y="'+((y1+y2)/2-3)+'" font-size="10" fill="var(--accent)">'+l+'</text>':'')};
+  return '<svg class="flow" viewBox="0 0 330 150" font-family="var(--font-ui)"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>'+
+   bx(5,10,'Provider')+bx(117,10,'Verify signature')+bx(229,10,'Queue')+bx(229,70,'Workers')+bx(117,70,'Retry (×8)','var(--ochre)')+bx(5,70,'Dead-letter','var(--accent)')+bx(229,118,'Done ✓','var(--ok)')+
+   ar(101,25,115,25)+ar(213,25,227,25)+ar(277,40,277,68)+ar(227,85,215,85)+ar(115,85,103,85)+ar(277,100,277,116)+'</svg><div class="fig-cap"><b>Diagram</b> The same change as boxes and arrows: failures retry up to 8 times, then go to a dead-letter queue. Ray asks for this kind of thing as Mermaid diagrams.</div>'}
+ function stepper(){out.innerHTML='<div class="bubble me">“I didn\'t read that. Take me through it step by step.”</div><div class="bubble">Step '+(k+1)+' of '+STEPS.length+': '+STEPS[k]+'</div>'+
+  (k<STEPS.length-1?'<button class="chip" data-a="next">Next step →</button>':'<button class="chip on" data-a="dia">Now show it as a diagram</button>')+'<div class="dia"></div>'}
+ el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.r){$$(el,'[data-r]').forEach(function(x){x.classList.toggle('sel',x===b)});k=0;
+   if(b.dataset.r==='a')out.innerHTML='<div class="bubble me">“I\'m confused, can you explain?”</div><div class="bubble">Sure! Which part was confusing? The full-jitter backoff works by sampling uniformly between 0 and min(cap, base·2ⁿ), so with base 2s and an 8-attempt max…</div><div class="e-fb bad">It assumed you read everything and dived into one detail. Try the other reply.</div>';
+   else stepper()}
+  else if(b.dataset.a==='next'){k++;stepper()}
+  else if(b.dataset.a==='dia'){$(el,'.dia').innerHTML=diagram();b.disabled=true}});
+};
+
+/* ---------- L4: Feynman-style lab + reviewer pipeline ---------- */
+Course.ix.lab=function(el){
+ el.innerHTML='<div class="fig lab"><h4>Fig. 5 · <span>Molecules breaking loose</span></h4>'+
+  '<div class="pipe"><span class="stage" style="cursor:default">Builder</span><span class="arrow">→</span><button class="stage" data-s="clarity">Clarity reviewer</button><span class="arrow">→</span><button class="stage" data-s="physics">Physics reviewer</button></div>'+
+  '<canvas width="600" height="300"></canvas><div data-noswipe><label>Heat: <b class="tv">5</b></label><input type="range" min="1" max="10" value="5" aria-label="temperature"></div>'+
+  '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" data-a="pause">Freeze frame</button></div><div class="verdict"></div>'+
+  '<p class="note">Tap a reviewer to switch it off. A toy model, not Ray\'s actual demo.</p></div>';
+ var cv=$(el,'canvas'),cx=cv.getContext('2d'),W=600,H=300,SURF=120,on={clarity:true,physics:true},paused=false,temp=5,raf,esc=[],P=[];
+ function g(){var u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+ function sigma(){return 0.9*Math.sqrt(on.physics?temp:11-temp)}
+ function spawn(p){p.x=10+Math.random()*(W-20);p.y=SURF+10+Math.random()*(H-SURF-20);p.vx=g()*sigma();p.vy=g()*sigma();p.gas=false;return p}
+ for(var i=0;i<80;i++)P.push(spawn({}));
+ var col={};function colors(){col={ink:css('--ink'),steel:css('--steel'),acc:css('--accent'),muted:css('--muted'),line:css('--line'),bg:css('--surface'),och:css('--ochre')}}colors();
+ function step(){var s=sigma(),now=performance.now();P.forEach(function(p){
+   if(!p.gas&&Math.random()<0.03){p.vx=g()*s;p.vy=g()*s}
+   p.x+=p.vx;p.y+=p.vy;if(p.x<4||p.x>W-4){p.vx*=-1;p.x=Math.max(4,Math.min(W-4,p.x))}
+   if(p.gas){if(p.y<-5)spawn(p);return}
+   if(p.y>H-4){p.vy=-Math.abs(p.vy)}
+   if(p.y<SURF){if(p.vy<-3.4){p.gas=true;p.vy=Math.min(p.vy,-1.5);esc.push(now)}else{p.y=SURF+1;p.vy=Math.abs(p.vy)}}});
+  esc=esc.filter(function(t){return now-t<4000})}
+ function draw(){cx.fillStyle=col.bg;cx.fillRect(0,0,W,H);cx.fillStyle=col.steel;cx.globalAlpha=.1;cx.fillRect(0,SURF,W,H-SURF);cx.globalAlpha=1;
+  cx.strokeStyle=col.steel;cx.lineWidth=2;cx.beginPath();cx.moveTo(0,SURF);cx.lineTo(W,SURF);cx.stroke();
+  P.forEach(function(p){cx.fillStyle=p.gas?col.acc:col.steel;cx.beginPath();cx.arc(p.x,p.y,p.gas?6:5,0,7);cx.fill()});
+  if(on.clarity){cx.font='600 20px system-ui,sans-serif';cx.fillStyle=col.muted;cx.fillText('vapour',12,28);cx.fillText('liquid',12,SURF+28);
+   cx.fillStyle=col.acc;cx.textAlign='right';cx.fillText('breaking loose: '+(esc.length/4).toFixed(1)+' /s',W-12,28);cx.textAlign='left';
+   cx.fillStyle=col.muted;cx.font='16px system-ui,sans-serif';cx.fillText('red = escaped the surface',12,H-12)}}
+ function verdict(){var v=$(el,'.verdict');
+  if(!on.physics)v.className='verdict bad',v.innerHTML='<b>Confidently wrong.</b> This draft makes molecules <i>slow down</i> as you add heat, so fewer break loose. It looks great and teaches the opposite of the truth. That\'s what Ray\'s physics reviewer catches.';
+  else if(!on.clarity)v.className='verdict bad',v.innerHTML='<b>Correct but confusing.</b> No labels and no counter, so what are you even looking at? The clarity reviewer adds those.';
+  else v.className='verdict ok',v.innerHTML='<b>Checks out.</b> More heat → faster molecules → more of them break loose. Try sliding it.';
+  $$(el,'.stage[data-s]').forEach(function(b){b.classList.toggle('off',!on[b.dataset.s])})}
+ function loop(){if(!paused)step();draw();raf=requestAnimationFrame(loop)}
+ $(el,'input').oninput=function(){temp=+this.value;$(el,'.tv').textContent=temp};
+ el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){on[b.dataset.s]=!on[b.dataset.s];verdict()}
+  else if(b.dataset.a==='pause'){paused=!paused;b.textContent=paused?'Resume':'Freeze frame';b.classList.toggle('on',paused)}});
+ var mq=window.matchMedia('(prefers-color-scheme: dark)');var mc=function(){colors()};if(mq.addEventListener)mq.addEventListener('change',mc);
+ verdict();loop();
+ return function(){cancelAnimationFrame(raf);if(mq.removeEventListener)mq.removeEventListener('change',mc)};
+};
+
+/* ---------- L5: software-factory triage + a decision artifact ---------- */
+Course.ix.triage=function(el){
+ var PR=[['Fix typo in onboarding copy','web/onboarding/copy.ts',0,''],['Add “Sign in with GitHub”','auth/oauth/github.ts',1,'Auth'],['Bump lint dependency','package.json',0,''],
+  ['Change annual-plan price calculation','billing/plans.ts',1,'Billing'],['Update Terms of Service text','legal/terms.md',1,'Legal'],['Tidy dashboard CSS','web/dashboard.css',0,''],['Rename a public SDK method','sdk/client.ts',1,'SDK']];
+ var ans={};
+ el.innerHTML='<div class="fig"><h4>Fig. 6 · <span>The overnight queue</span></h4><p class="note" style="margin-top:0">Ray\'s rule: SDK, auth, billing and legal come to him. Everything else can merge on its own.</p><div class="list"></div><div class="sum"></div><div class="art"></div></div>';
+ function render(){$(el,'.list').innerHTML=PR.map(function(p,i){var a=ans[i],h='<div class="pr"><div class="ttl">'+esc(p[0])+'</div><div class="path">'+p[1]+'</div>';
+   if(a===undefined)h+='<div class="acts"><button class="chip" data-i="'+i+'" data-v="0">Auto-merge</button><button class="chip" data-i="'+i+'" data-v="1">Ask me</button></div>';
+   else{var ok=a===p[2];h+='<div class="res e-fb '+(ok?'ok':'bad')+'">'+(ok?'✅ ':'❌ ')+(p[2]?p[3]+' is a “leave it to me” area, so the agent should stop and send an artifact.':'Low risk. Let it merge and save your attention.')+'</div>'}
+   return h+'</div>'}).join('');
+  var n=Object.keys(ans).length;if(n===PR.length&&!$(el,'.art').innerHTML){var good=PR.filter(function(p,i){return ans[i]===p[2]}).length;
+   $(el,'.sum').innerHTML='<p><b>'+good+'/7 sorted like Ray would.</b> You\'d spend attention on 4 items instead of 7. Here\'s one arriving now:</p>';
+   $(el,'.art').innerHTML='<div class="artifact"><header>📨 Decision needed · Sign in with GitHub</header>'+
+    '<section><h5>What members will see</h5><div class="mock"><span class="gh">Sign in with GitHub</span><br><span class="toast">Toast: “Signed in with GitHub ✓”</span></div></section>'+
+    '<section><h5>Where it fits</h5>Adds a second sign-in option next to email. Existing accounts are linked by verified email.</section>'+
+    '<section><h5>Checks run</h5>2 user flows tested (new user, existing user) · review round 1: 0 issues</section>'+
+    '<section><h5>Couldn\'t do myself</h5>Register the production OAuth app, which needs your account.</section>'+
+    '<section><h5>Question</h5>This touches <b>auth</b>. Merge?<div class="acts" style="display:flex;gap:6px;margin-top:6px"><button class="chip on" data-m="1">Merge</button><button class="chip" data-m="0">Not yet</button></div><div class="mres"></div></section></div>'+
+    '<p class="note">Mock modelled on the artifact Ray describes. A real one is shaped to each decision.</p>'}}
+ el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.i!==undefined){ans[b.dataset.i]=+b.dataset.v;render()}
+  else if(b.dataset.m!==undefined){$(el,'.mres').innerHTML='<div class="e-fb ok">'+(b.dataset.m==='1'?'✓ Merged. The agent picks up its session where it left off. Took you about 30 seconds.':'Noted. The agent parks it and moves on to other work. Nothing is blocked.')+'</div>'}});
+ render();
+};
+
+/* ---------- L6: the representation ladder ---------- */
+Course.ix.ladder=function(el){
+ var R=['Writing','Diagram','HTML','Video'],S=[
+  ['An agent sent you 2,000 words. You skimmed it.',0,'Writing: “I didn\'t read that, take me through it step by step.”'],
+  ['A big change to how your SDK works behind the scenes.',1,'Diagram: Ray gets a Mermaid diagram of the system.'],
+  ['Pick between three UI mockups and answer open questions.',2,'HTML: the clickable “HTML plan” from the Claude Code team.'],
+  ['A risky auth PR needs your OK.',2,'HTML: the decision artifact with mockup, checks and a merge button.'],
+  ['A new open-source system. You want the big picture before reading the blog post.',3,'Video: Ray\'s 4-minute Rebalancer explainer.']],k=0,score=0,done=false;
+ el.innerHTML='<div class="fig"><h4>Fig. 7 · <span>Pick the rung</span></h4><div class="ladder">'+R.map(function(r,i){return'<div class="rung" data-r="'+i+'">'+r+' <small>rung '+(i+1)+'</small></div>'}).join('')+'</div><div class="q"></div></div>';
+ function lit(i){$$(el,'.rung').forEach(function(x){x.classList.toggle('lit',+x.dataset.r===i)})}
+ function show(){lit(-1);done=false;if(k>=S.length){$(el,'.q').innerHTML='<p class="scn">'+score+' / '+S.length+'. Nice climb.</p><p class="note">These are Ray\'s own examples, not hard rules. Pick whatever format gets you to a decision fastest.</p><button class="chip" data-a="again">Again</button>';return}
+  $(el,'.q').innerHTML='<p class="note" style="margin:6px 0 0">Scenario '+(k+1)+' of '+S.length+'</p><p class="scn">'+esc(S[k][0])+'</p><div>'+R.map(function(r,i){return'<button class="chip" data-p="'+i+'">'+r+'</button>'}).join('')+'</div><div class="fbk"></div>'}
+ el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p!==undefined&&!done){done=true;var p=+b.dataset.p,ok=p===S[k][1];if(ok)score++;lit(S[k][1]);b.classList.add(ok?'ok':'bad');
+   $(el,'.fbk').innerHTML='<div class="e-fb '+(ok?'ok':'bad')+'">'+(ok?'✅ ':'❌ ')+esc(S[k][2])+'</div><button class="chip on" data-a="next" style="margin-top:6px">'+(k<S.length-1?'Next scenario →':'See result')+'</button>'}
+  else if(b.dataset.a==='next'){k++;show()}else if(b.dataset.a==='again'){k=0;score=0;show()}});
+ show();
+};
+
+/* ---------- Apply: build your "leave it to me" list ---------- */
+Course.ix.mylist=function(el){
+ var D=[['Pricing, plans and paywall changes',1],['Claims about solver accuracy or "GTO" correctness',1],['Anything legal, gambling-regulation or real-money related',1],['Changes to core PLO study / trainer flows',0],['User data and privacy',0],['Public copy in the brand voice',0]];
+ el.className+=' mylist';
+ el.innerHTML=D.map(function(d,i){return'<label><input type="checkbox" data-i="'+i+'"'+(d[1]?' checked':'')+'><span>'+esc(d[0])+'</span></label>'}).join('')+'<textarea readonly aria-label="agent brief"></textarea><button class="chip on" data-a="copy">Copy brief</button> <span class="cp note"></span>';
+ function upd(){var s=$$(el,'input:checked').map(function(c){return'- '+D[+c.dataset.i][0]});
+  $(el,'textarea').value='Decisions to leave to me (Ignas):\n'+(s.length?s.join('\n'):'- (none yet)')+'\n\nIf a task touches any of these, don\'t go ahead. Send me a one-screen HTML briefing: what changed (with a mockup), where it fits, checks you ran, what you couldn\'t do, and your open questions. Then wait for my OK.\nEverything else: go ahead and log what you did.'}
+ el.addEventListener('change',upd);
+ el.addEventListener('click',function(e){var b=e.target.closest('[data-a=copy]');if(!b)return;var t=$(el,'textarea'),m=$(el,'.cp');
+  var fall=function(){t.select();try{document.execCommand('copy');m.textContent='Copied ✓'}catch(x){m.textContent='Select the text and copy it'}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){m.textContent='Copied ✓'},fall);else fall()});
+ upd();
+};
+})();
+</script>
+<script>Course.boot({"slug": "attention-bottleneck", "title": "Your Attention Is the New Bottleneck", "video": "Karpathy Is Right: Your Attention Is the New Bottleneck", "channel": "Ray Amjad", "length": "14:25", "date": "Oct 20, 2026", "url": "https://youtu.be/IFNum8_oAD8", "learn": ["Why your attention (not code) is now the scarce thing", "How a better format changes what you can see", "The 4 rungs: writing → diagrams → HTML → video", "How agents can ask you for decisions without wasting your time"], "ui": {"key": "The bottom line", "claims": "Fact-check desk", "lesson": "No.", "titleWhere": "Front page", "start": "Read →", "examTitle": "The final edition"}, "examIntro": "Six questions. You've got this.", "passMsg": "Front-page material. You've got the core ideas.", "tryMsg": "Good effort. Explanations are below each question.", "lessons": [{"t": "Attention is the new bottleneck", "star": true, "ts": "00:00–01:35", "body": "<p class=\"lede\">Ray starts from a recent Karpathy post: as models get better, they do more of the legwork, and our work moves up to <b>oversight and understanding<\/b>.<\/p>\n<p>He quotes an Anthropic article where an engineer described facing <i>\"an army of Claudes\"<\/i>, all asking for attention. The hard part used to be <b>writing<\/b> the code. Now it's <b>understanding what came back<\/b>.<\/p>\n<blockquote>\"Code is cheap, but your attention is not.\"<\/blockquote>\n<p>Feel it for yourself. Add agents and watch your attention run out, then switch on decision artifacts:<\/p>\n<div data-ix=\"budget\"><\/div>\n<p>The people who get the most done are the ones who spend their attention well, not the ones who type fastest.<\/p>", "key": "Spend tokens to save attention. It's fine for agents to do extra work if it makes things quicker for you to understand.", "claims": [{"k": "unverified", "t": "The Karpathy and Anthropic quotes are as Ray reads them. I didn't check the originals (links are in the description)."}, {"k": "promo", "t": "Ray plugs his paid cohort here (\"most comprehensive class\")."}], "quiz": [{"q": "According to the video, where has the bottleneck moved?", "o": ["From planning to testing", "From hardware to software", "From writing code to understanding what came back", "From tokens to GPUs"], "a": 2, "e": "Agents write the code now. The slow part is you understanding the result."}, {"q": "Which is cheap and which is scarce?", "o": ["Tokens are cheap, attention is scarce", "Both are cheap", "Both are scarce", "Attention is cheap, tokens are scarce"], "a": 0, "e": "That's the whole idea: let agents burn tokens to save your attention."}]}, {"t": "A new format lets you think new thoughts", "ts": "01:35–03:49", "body": "<p class=\"lede\">Ray borrows a story from a Bret Victor talk. In <b>1786, William Playfair<\/b> asked: what if we read a table of numbers the way we read a map?<\/p>\n<p>Left-right became <b>time<\/b> and up-down became <b>money<\/b>. Patterns that the table hid were suddenly obvious. Try it: find the same answer in both views.<\/p>\n<div data-ix=\"playfair\"><\/div>\n<blockquote>Each representation lets us think thoughts we couldn't think before. (Bret Victor's point, as Ray puts it)<\/blockquote>\n<p>Ray's analogy: the code your agents produce is the <b>table<\/b>. Your job is to get it turned into the right <b>chart<\/b>.<\/p>", "key": "Same data, better format, better decisions. Ask agents for the format that fits the decision, not only the raw output.", "claims": [{"k": "hype", "t": "\"First data graphic\" and \"modern science unthinkable without it\" are big claims from the talk. Historians argue about who made the first charts."}, {"k": "missing", "t": "Ray shows Playfair's chart on screen. The demo above uses made-up numbers."}], "quiz": [{"q": "What did Playfair map onto the axes?", "o": ["Time and money", "North/south and east/west", "Distance and speed", "Price and volume"], "a": 0, "e": "Left-right was time and up-down was money, using our map-reading skills to read numbers."}, {"q": "In Ray's analogy, the code your agents write is like…", "o": ["The legend", "The compass", "The finished chart", "The table of numbers"], "a": 3, "e": "Raw output is the table. You want it turned into a view you can decide from."}]}, {"t": "Rungs 1–2: writing and diagrams", "ts": "03:49–05:35", "body": "<p class=\"lede\">Karpathy lists four formats: <b>writing, diagrams, HTML, video<\/b>. Ray climbs them like rungs on a ladder.<\/p>\n<p><b>Writing.<\/b> Karpathy suggests asking for Simplified Technical English (ASD-STE100). Ray says he barely needs it now. His favourite trick is a single sentence. Here's an agent's wall of text. Pick a reply:<\/p>\n<div data-ix=\"reply\"><\/div>\n<p><b>Diagrams.<\/b> For a big change, have the agent draw a <b>Mermaid diagram<\/b>. Ray also mentions HumanLayer's \"Show Me\" skill (pseudocode, call trees, mini diagrams) and his own free mod that draws a diagram of what happened in a session.<\/p>", "key": "Long output? Say \"I didn't read that, walk me through it step by step.\" Big change? Ask for a diagram.", "claims": [{"k": "unverified", "t": "\"Newer models write well by default\" is Ray's personal experience, not a test."}, {"k": "promo", "t": "Several of the skills and mods are his own (he links them). They're optional."}], "quiz": [{"q": "Why start with \"I didn't read that\"?", "o": ["It switches the model to simple English", "It makes the model shorter", "Otherwise the model assumes you read it all and were confused", "It saves tokens"], "a": 2, "e": "Being honest that you skipped it gets you a real walkthrough, not a re-explanation of the 'confusing' bit."}, {"q": "What diagram type does Ray mainly use for system changes?", "o": ["Gantt charts", "Hand-drawn sketches", "UML class diagrams", "Mermaid diagrams"], "a": 3, "e": "Agents can write Mermaid quickly, and it shows how a part of the system fits together."}]}, {"t": "Rung 3: interactive HTML", "ts": "05:35–07:23 · 11:05–11:49", "body": "<p class=\"lede\">Karpathy says HTML output is even better. Ray had Claude turn the <b>Feynman lectures<\/b> into interactive pages with demos you can play with, such as Brownian motion where you turn up the heat and watch molecules break loose.<\/p>\n<p>The first attempts were <b>confidently wrong<\/b>. His fix was a sub-agent pipeline: <b>builder → clarity reviewer → physics reviewer<\/b>. Below is a toy version (not Ray's actual demo). Turn the physics reviewer off, then try the heat slider:<\/p>\n<div data-ix=\"lab\"><\/div>\n<p>He also shows <b>HTML plans<\/b> from an engineer on the Claude Code team. You click between mockups, answer open questions, then hit \"copy response\" and paste your choices back to Claude to build.<\/p>", "key": "Interactive HTML lets you play with an idea. Add a domain-expert reviewer agent so the demo isn't confidently wrong.", "claims": [{"k": "speculation", "t": "\"I'd have understood physics more deeply\" is Ray's guess about himself."}, {"k": "missing", "t": "Ray's real Feynman pages and HTML plans are on screen only. The toy above is illustrative."}], "quiz": [{"q": "How did Ray fix the confusing or wrong demos?", "o": ["He switched models", "He dropped interactivity", "Builder, clarity reviewer and physics reviewer sub-agents", "He wrote them by hand"], "a": 2, "e": "A builder plus two reviewers, one checking clarity and one checking the physics."}, {"q": "How does the 'HTML plan' flow end?", "o": ["It creates a Jira ticket", "The plan auto-deploys", "It emails the team", "You copy your chosen options back to Claude to implement"], "a": 3, "e": "You click through mockups and questions, then paste the response back so the agent builds what you picked."}]}, {"t": "Artifacts that ask you for a decision", "ts": "07:23–10:10", "body": "<p class=\"lede\">This is Ray's day-to-day use. His agent \"software factory\" runs nonstop in Slack and merges small PRs on its own.<\/p>\n<p>He has marked certain areas as <b>\"leave these to me\"<\/b>: SDK, auth, billing, legal and similar. When a change touches one of them, the agent sends an <b>HTML artifact<\/b> and waits. You're the human now. Sort the queue:<\/p>\n<div data-ix=\"triage\"><\/div>\n<p>He uses <b>no fixed template<\/b>. Each artifact is shaped to the decision, because tokens are cheap and his attention isn't.<\/p>", "key": "Decide which decisions stay with you. For those, have the agent send a short briefing page you can approve in a minute.", "claims": [{"k": "unverified", "t": "\"3,000–4,000 PRs merged a month\" is Ray's own number. We can't check it, and he says it's not a great metric."}, {"k": "promo", "t": "10:10–11:05 is a cohort ad (\"no one asked for a refund\")."}], "quiz": [{"q": "When does Ray's software factory stop and ask him?", "o": ["Only when tests fail", "When a change touches domains he marked as his (auth, billing, legal…)", "On every PR", "Never"], "a": 1, "e": "Small, low-risk changes merge on their own. Risky domains come to him with an artifact."}, {"q": "Why no fixed template for these artifacts?", "o": ["He wants each artifact shaped to the situation", "To save tokens", "Slack doesn't support templates", "Templates render slowly"], "a": 0, "e": "Different decisions need different views, and tokens are cheap."}]}, {"t": "Rung 4: custom explainer videos", "ts": "11:49–14:25", "body": "<p class=\"lede\">Karpathy says he's <b>most bullish<\/b> on fully custom explainer videos.<\/p>\n<p>Ray's examples: the rules of the board game <b>Tokyo Highway<\/b> turned into a 3D video with a voice-over, after which he understood the game in about 7 minutes. Then a roughly 4-minute overview of Meta's open-sourced <b>Rebalancer<\/b> that he watched <i>before<\/i> reading the blog post, so the details had somewhere to land. He says he watches about an hour of AI-made explainers a day.<\/p>\n<p>So which rung fits which job? Climb the ladder:<\/p>\n<div data-ix=\"ladder\"><\/div>", "key": "Big picture first, details second. A quick custom explainer before a deep dive makes the deep dive easier.", "claims": [{"k": "speculation", "t": "\"Karpathy is probably doing the same\" is Ray guessing."}, {"k": "unverified", "t": "Claims about how good specific model versions are at 3D or music videos are his impressions."}, {"k": "missing", "t": "The videos themselves are visual only."}], "quiz": [{"q": "Which format is Karpathy most bullish on?", "o": ["Custom explainer videos", "Simplified Technical English", "Mermaid diagrams", "Interactive HTML"], "a": 0, "e": "He called fully custom explainer videos the format he's most excited about."}, {"q": "How did Ray use the Rebalancer video?", "o": ["As cohort material", "As a big-picture overview before reading the details", "To pitch it to his team", "Instead of reading the blog post"], "a": 1, "e": "Overview first, so the details in the blog post fit together."}]}], "exam": [{"q": "The video's core claim is that the main bottleneck is now…", "o": ["Model quality", "Writing code", "Compute", "Your attention"], "a": 3, "e": "Agents do the legwork. Your attention is the scarce part."}, {"q": "What was Playfair's big idea?", "o": ["Reading numbers with map-reading skills (time × money chart)", "Printing tables in colour", "Spreadsheets", "The pie chart"], "a": 0, "e": "He turned a table into a 'map' with time on one axis and money on the other."}, {"q": "Best follow-up to a wall of agent output you skipped?", "o": ["\"I didn't read that. Take me through it step by step.\"", "\"Make it shorter.\"", "\"Try again.\"", "\"Summarise.\""], "a": 0, "e": "Saying you didn't read it stops the model assuming you were confused by something specific."}, {"q": "Karpathy's four formats, in Ray's ladder order:", "o": ["Video, HTML, diagrams, writing", "Writing, diagrams, HTML, video", "Diagrams, writing, video, HTML", "HTML, video, writing, diagrams"], "a": 1, "e": "Writing → diagrams/images → HTML → explainer videos."}, {"q": "What made Ray's Feynman demos accurate?", "o": ["A bigger model", "Copying the textbook exactly", "Builder + clarity reviewer + physics reviewer sub-agents", "Fewer animations"], "a": 2, "e": "A domain-expert reviewer agent caught the physics mistakes."}, {"q": "Which claim should you treat as unverified self-report?", "o": ["The video is about attention", "Playfair worked in 1786", "Ray merges 3,000–4,000 PRs a month", "Mermaid is a diagram format"], "a": 2, "e": "It's Ray's own number and we can't check it. He also says it's not a great metric."}], "apply": "<span class=\"e-tag\">Apply it<\/span><h2 class=\"apply-h\">The GTO Wizard edition<\/h2>\n<p class=\"lede\">Ideas only. Use what's useful and skip the rest.<\/p>\n<div class=\"e-card\"><h3>Tables → charts: you already sell this<\/h3><p>GTO Wizard is the Playfair idea in action. Solver output is a huge table, and the product's value is showing it so players can actually see it. PLO makes that harder because there are far more starting hands than in Hold'em. A good test for any new PLO feature: <i>what thought does this view let a player have that the raw numbers didn't?<\/i><\/p><\/div>\n<div class=\"e-card\"><h3>Build your \"leave it to me\" list<\/h3><p>Tick the calls you'd keep. You get a brief you can paste into your agent setup:<\/p><div data-ix=\"mylist\"><\/div><\/div>\n<div class=\"e-card\"><h3>Add a \"poker reviewer\" agent<\/h3><p>Same pattern as the physics reviewer. When an agent drafts PLO explainers, specs or marketing copy, add a reviewer whose only job is poker correctness (ranges, blockers, pot-limit sizing), then a clarity reviewer for tone.<\/p><\/div>\n<div class=\"e-card\"><h3>Clickable HTML plans for async calls<\/h3><p>Instead of a doc with three options, ask for mockups to click between and open questions to answer inline, then copy the response back to the agent. Handy when you're several time zones away from the team.<\/p><\/div>\n<div class=\"e-card\"><h3>\"I didn't read that\"<\/h3><p>Next time an agent sends you a wall of text, try that one line. Good for between trains, too. 🚄<\/p><\/div>"});</script>
+</body></html>
