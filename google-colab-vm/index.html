@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>The Cloud Lab Bench · How Google Colab really runs</title>
+<style>
+:root{--bench:#efe5d3;--paper:#fffaf1;--ink:#2b2017;--muted:#7b6b58;--line:#e2d4bb;--gut:#f6ecda;--deck:#1f3b3a;--deck2:#2a4c4a;--dink:#e9f2ee;--dmut:#9fbdb6;--amber:#d9790a;--gold:#f2a900;--drive:#1f8a4c;--bad:#c4372d;--badbg:#fbe5e1;--ok:#2f7d4f;--okbg:#e3f3e8;--warnbg:#fdf0d8;--sh:0 1px 0 #d9c8aa,0 8px 18px -12px rgba(70,45,10,.45)}
+@media (prefers-color-scheme:dark){:root{--bench:#15110d;--paper:#241d16;--ink:#f2e8d9;--muted:#ab9a82;--line:#3d3127;--gut:#2c241c;--deck:#0d2322;--deck2:#163433;--dink:#dcebe6;--dmut:#84a59f;--amber:#f2a246;--gold:#f6be3a;--drive:#45b874;--bad:#ff7a6c;--badbg:#3a1d19;--ok:#62c78f;--okbg:#17301f;--warnbg:#3a2c12;--sh:0 1px 0 #000,0 8px 18px -12px #000}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bench);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow:hidden;
+background-image:linear-gradient(rgba(120,90,50,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,90,50,.07) 1px,transparent 1px);background-size:22px 22px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+code,.mono,pre{font-family:ui-monospace,"SF Mono",Menlo,"Roboto Mono",Consolas,monospace}
+.hidden{display:none!important}
+#game{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:1180px;margin:0 auto}
+.top{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 6px}
+.top .rl{flex:1;min-width:0}
+.top .rl small{display:block;font:700 10px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.top .rl b{display:block;font-size:15px;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clock{font:700 12px ui-monospace,Menlo,monospace;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 8px;white-space:nowrap;box-shadow:var(--sh)}
+.clock.hot{color:var(--bad);border-color:var(--bad)}
+.ib{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;font-size:16px;box-shadow:var(--sh);flex:none}
+/* deck */
+.deck{position:relative;margin:0 10px;background:linear-gradient(160deg,var(--deck2),var(--deck));color:var(--dink);border-radius:16px;padding:9px 10px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 22px -14px rgba(0,0,0,.7)}
+.deck:before,.deck:after{content:"";position:absolute;top:6px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
+.deck:before{left:6px}.deck:after{right:6px}
+.wire{display:flex;align-items:center;gap:6px}
+.node{border-radius:10px;padding:4px 8px;min-width:0;line-height:1.15}
+.node b{display:block;font-size:12.5px;white-space:nowrap}
+.node small{display:block;font-size:10.5px;color:var(--dmut);white-space:nowrap}
+.node.br{background:rgba(255,255,255,.08)}
+.node.vm{background:rgba(242,169,0,.14);border:1px solid rgba(242,169,0,.35);flex:1;display:flex;align-items:center;gap:7px}
+.deck[data-rt=CPU] .node.vm{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}
+.led{width:9px;height:9px;border-radius:50%;background:#6b7d79;flex:none}
+.deck[data-conn="1"] .led{background:#47e08a;box-shadow:0 0 8px #47e08a}
+.deck.conn .led{background:var(--gold);box-shadow:0 0 8px var(--gold);animation:blink .5s infinite}
+.deck.down .led{background:#ff5a4a;box-shadow:0 0 8px #ff5a4a}
+@keyframes blink{50%{opacity:.3}}
+.line{position:relative;flex:0 0 46px;height:2px;background:repeating-linear-gradient(90deg,var(--dmut) 0 4px,transparent 4px 7px)}
+.pkt{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:var(--gold);opacity:0}
+.deck.busy .pkt{animation:pkt .55s linear infinite}
+@keyframes pkt{0%{left:0;opacity:1}100%{left:38px;opacity:1}}
+.deck.down .line{background:repeating-linear-gradient(90deg,#ff5a4a 0 4px,transparent 4px 12px)}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:7px 0 6px}
+.meter{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 6px;font-size:10.5px}
+.meter span{font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--dmut)}
+.meter em{grid-column:1/-1;font-style:normal;font:11px ui-monospace,Menlo,monospace;color:var(--dink)}
+.bar{height:9px;border-radius:5px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.bar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#47e08a,#c9e85a);transition:width .45s}
+.bar i.hi{background:linear-gradient(90deg,#f2a900,#ff7a3c)}
+.bar i.boom{background:#ff4a3a;animation:blink .25s 4}
+.meter.off{opacity:.45}
+.trays{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.tray{min-width:0;border-radius:9px;padding:5px 6px 6px;min-height:58px;background:rgba(0,0,0,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.tray h4{margin:0 0 4px;font:700 9.5px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--dmut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tray h4 em{font-style:normal;color:var(--gold)}
+.tray.drive{background:rgba(31,138,76,.22);border:1px dashed rgba(90,210,140,.45)}
+.tray.drive.locked{border-style:dotted;background:rgba(0,0,0,.22)}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chip{display:inline-block;max-width:100%;font:600 10.5px/1.25 ui-monospace,Menlo,monospace;padding:2px 5px;border-radius:5px;background:var(--paper);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .9s,opacity .9s}
+.tray.ram .chip{background:#f7e2b5;color:#3a2a10}
+.tray.disk .chip{background:#e8dccb;color:#3a2a10}
+.tray.drive .chip{background:#cdeed8;color:#0f3d22}
+.tray.drive.locked .chip{opacity:.5}
+.chip.drop{transform:translateY(40px) rotate(14deg);opacity:0}
+.chip.safe{box-shadow:0 0 0 2px #47e08a,0 0 12px #47e08a}
+.empty{font:italic 10.5px system-ui;color:var(--dmut)}
+.status{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font:10.5px ui-monospace,Menlo,monospace;color:var(--dmut)}
+.status span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status .idle.hot{color:#ff8a7a;font-weight:700}
+.dmsg{position:absolute;inset:0;border-radius:16px;display:grid;place-items:center;text-align:center;padding:16px;background:rgba(10,25,24,.82);font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.dmsg.on{opacity:1}
+.deck.recycling{animation:shake .4s 2}
+.deck.kflash .tray.ram{box-shadow:0 0 0 2px var(--gold) inset}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* goal + notebook */
+.goal{margin:8px 10px 0;padding:7px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-size:13.5px;line-height:1.35;box-shadow:var(--sh)}
+.goal b{color:var(--amber)}
+.nb{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 10px 12px;-webkit-overflow-scrolling:touch}
+.cell{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:0 0 8px;box-shadow:var(--sh);overflow:hidden;transition:box-shadow .2s}
+.cell.flash{box-shadow:0 0 0 2px var(--gold),var(--sh)}
+.gut{flex:0 0 52px;background:var(--gut);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:7px 0 6px;gap:3px}
+.run{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);display:grid;place-items:center;position:relative}
+.run svg{width:14px;height:14px;margin-left:2px;fill:var(--ink)}
+.run:active{transform:scale(.93)}
+.cell.running .run{border-color:var(--gold);border-top-color:transparent;animation:spin .6s linear infinite}
+.cell.running .run svg{opacity:.2}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cnt{font:700 12px ui-monospace,Menlo,monospace;color:var(--amber)}
+.cell.stale .cnt{color:var(--muted);opacity:.55;text-decoration:line-through}
+kbd{font:10px ui-monospace,Menlo,monospace;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media (hover:none){kbd{display:none}}
+.cb{flex:1;min-width:0;padding:8px 10px}
+.code{margin:0;font-size:12.8px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.code .k{color:#a1468e}.code .s{color:#2f7d4f}.code .c{color:var(--muted);font-style:italic}.code .n{color:#b5560b}
+@media (prefers-color-scheme:dark){.code .k{color:#e08ad0}.code .s{color:#8fd6a6}.code .n{color:#f5a560}}
+.opt{font:700 12.5px ui-monospace,Menlo,monospace;border:1.5px dashed var(--amber);background:var(--warnbg);color:var(--ink);border-radius:6px;padding:2px 6px;min-height:28px;vertical-align:baseline}
+.out{margin-top:6px;padding:5px 8px;border-radius:7px;font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--gut);border-left:3px solid var(--muted)}
+.out.err{background:var(--badbg);color:var(--bad);border-left-color:var(--bad)}
+.out.win{background:var(--okbg);color:var(--ok);border-left-color:var(--ok);font-weight:700}
+.out.warn{background:var(--warnbg);border-left-color:var(--amber)}
+.cell.stale .out{opacity:.55}
+.bar2{display:flex;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:color-mix(in srgb,var(--bench) 88%,transparent)}
+.tb{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-weight:700;font-size:14px;box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;gap:6px}
+.tb.rt{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tb small{font-weight:500;opacity:.7}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,20,10,.45);padding:0}
+#start{background:var(--bench);background-image:linear-gradient(rgba(120,90,50,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,90,50,.07) 1px,transparent 1px);background-size:22px 22px;align-items:stretch;overflow-y:auto}
+.sheet{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;background:var(--paper);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25);animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.st{width:100%;max-width:560px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom))}
+.kick{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+h1{font-size:31px;line-height:1.08;letter-spacing:-.025em;margin:6px 0 6px}
+.lead{color:var(--muted);margin:0 0 14px;font-size:15.5px}
+.diagram{display:flex;align-items:stretch;gap:6px;margin:0 0 16px}
+.diagram>div{flex:1;min-width:0;border-radius:12px;padding:9px 8px;font-size:12px;line-height:1.3;box-shadow:var(--sh)}
+.diagram b{display:block;font-size:13px;margin-bottom:2px}
+.dg1{background:var(--paper);border:1px solid var(--line)}
+.dg2{background:linear-gradient(160deg,var(--deck2),var(--deck));color:var(--dink)}
+.dg3{background:var(--okbg);border:1px dashed var(--drive)}
+.arrow{flex:0 0 14px!important;box-shadow:none!important;padding:0!important;display:grid;place-items:center;color:var(--muted);font-size:16px}
+.rounds{display:grid;gap:8px;margin:0 0 14px}
+.rcard{display:flex;gap:10px;align-items:center;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--sh);min-height:58px}
+.rcard .num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:800 14px ui-monospace,Menlo,monospace}
+.rcard b{display:block;font-size:15px}.rcard small{display:block;color:var(--muted);font-size:12.5px}
+.btn{min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--paper);font-weight:800;font-size:15.5px;padding:0 16px;box-shadow:var(--sh)}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#fff}
+.btn.ghost{background:transparent}
+.big{width:100%}
+.honest{font-size:12px;line-height:1.4;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:14px}
+.honest b{color:var(--ink)}
+.verdict{font:800 26px/1.1 system-ui;letter-spacing:-.02em;margin:4px 0 2px}
+.stars{font-size:20px;color:var(--gold);letter-spacing:2px}
+.sub2{color:var(--muted);font-size:13.5px;margin:2px 0 10px}
+.moves{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 12px}
+.mv{font:600 11px ui-monospace,Menlo,monospace;padding:3px 6px;border-radius:6px;background:var(--gut);border:1px solid var(--line)}
+.mv.err{color:var(--bad);border-color:var(--bad)}.mv.win{color:var(--ok);border-color:var(--ok)}.mv.rec{background:var(--warnbg);border-color:var(--amber)}.mv.warn{border-color:var(--amber)}
+.why{margin:0 0 6px;padding:0;list-style:none}
+.why li{position:relative;padding:7px 0 7px 22px;border-bottom:1px solid var(--line);font-size:14.5px}
+.why li:before{content:"→";position:absolute;left:2px;color:var(--amber);font-weight:800}
+.why li.core{font-weight:650}
+.why li.core:before{content:"★";color:var(--gold)}
+.why code{font-size:12.5px;background:var(--gut);padding:0 4px;border-radius:4px}
+.lbl{font:700 10.5px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.btns{display:flex;gap:8px;margin-top:14px}.btns .btn{flex:1}
+#modal .sheet h3{margin:0 0 8px;font-size:19px}
+#modal .sheet p{margin:0;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);max-width:min(92vw,520px);background:var(--ink);color:var(--paper);padding:9px 14px;border-radius:12px;font-size:13px;line-height:1.35;opacity:0;pointer-events:none;transition:.25s;z-index:30;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+@media (min-width:900px){
+ body{font-size:16px}
+ #game{display:grid;grid-template-columns:minmax(0,1fr) 410px;grid-template-rows:auto auto 1fr auto;grid-template-areas:"top top" "goal deck" "nb deck" "bar deck";column-gap:14px;padding:0 14px}
+ .top{grid-area:top;padding:14px 0 8px}.goal{grid-area:goal;margin:0}.nb{grid-area:nb;padding:10px 0}.bar2{grid-area:bar;padding:10px 0 14px;border:0;background:none}
+ .deck{grid-area:deck;margin:0;align-self:start;padding:14px}
+ .meters{margin:12px 0}.tray{min-height:120px}.chip{font-size:11.5px}
+ .ov{align-items:center}.sheet{border-radius:20px}
+ .code{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div id="game">
+ <header class="top">
+  <button class="ib" id="home" aria-label="Menu">⌂</button>
+  <div class="rl"><small id="rNum">Round 1/3</small><b id="rName">Out of Order</b></div>
+  <div class="clock" id="clock">runs 0</div>
+  <button class="ib" id="info" aria-label="About this model">i</button>
+ </header>
+ <section class="deck" id="deck" data-rt="CPU" data-conn="0" aria-label="Cloud VM hardware panel">
+  <div class="wire">
+   <div class="node br"><b>📱 Browser</b><small>just draws cells</small></div>
+   <div class="line"><i class="pkt"></i></div>
+   <div class="node vm"><span class="led"></span><div style="min-width:0"><b id="vmName">VM · CPU</b><small id="vmSub">not connected</small></div></div>
+  </div>
+  <div class="meters">
+   <div class="meter" id="mRam"><span>RAM</span><div class="bar"><i id="ramBar"></i></div><em id="ramTxt">0 / 12.7 GB</em></div>
+   <div class="meter" id="mVram"><span>VRAM</span><div class="bar"><i id="vramBar"></i></div><em id="vramTxt">no GPU</em></div>
+  </div>
+  <div class="trays">
+   <div class="tray ram"><h4>Kernel RAM</h4><div class="chips" id="tRam"></div></div>
+   <div class="tray disk"><h4>/content <em>temp</em></h4><div class="chips" id="tDisk"></div></div>
+   <div class="tray drive" id="driveTray"><h4 id="driveH">Drive 🔒</h4><div class="chips" id="tDrive"></div></div>
+  </div>
+  <div class="status"><span id="pkgs">pip: numpy torch</span><span class="idle" id="idle"></span></div>
+  <div class="dmsg" id="dmsg"></div>
+ </section>
+ <div class="goal" id="goal"></div>
+ <main class="nb" id="nb"></main>
+ <nav class="bar2">
+  <button class="tb" id="restartBtn">⟲ Restart kernel <kbd>R</kbd></button>
+  <button class="tb rt" id="rtBtn">⇄ <span id="rtTxt">Runtime → GPU</span> <kbd>G</kbd></button>
+ </nav>
+</div>
+
+<div id="start" class="ov">
+ <div class="st">
+  <div class="kick">Playable mini-game · ~5 min</div>
+  <h1>The Cloud Lab Bench</h1>
+  <p class="lead">How Google Colab really runs your code. Tap cells, break things, keep your work alive.</p>
+  <div class="diagram">
+   <div class="dg1"><b>📱 Browser</b>shows the notebook. Runs nothing.</div>
+   <div class="arrow">→</div>
+   <div class="dg2"><b>☁ Cloud VM</b>RAM, GPU, /content. Can vanish.</div>
+   <div class="arrow">⇄</div>
+   <div class="dg3"><b>🗄 Drive</b>survives. Mount it first.</div>
+  </div>
+  <div class="rounds">
+   <button class="rcard" data-start="0"><span class="num">1</span><span><b>Out of Order</b><small>Cells run in the order you tap them</small></span></button>
+   <button class="rcard" data-start="1"><span class="num">2</span><span><b>The Runtime Switch</b><small>CPU is too slow. Get to a GPU without losing work</small></span></button>
+   <button class="rcard" data-start="2"><span class="num">3</span><span><b>Survive the Disconnect</b><small>Ship a model while the VM can die any minute</small></span></button>
+  </div>
+  <button class="btn primary big" id="go">Start round 1 ▶</button>
+  <p class="honest"><b>Simplified model.</b> Timings, RAM/VRAM budgets and disconnect limits here are illustrative. Real Colab limits vary by Free/Pro tier and are allocated dynamically.</p>
+ </div>
+</div>
+<div id="end" class="ov hidden"><div class="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="modal" class="ov hidden"><div class="sheet" role="dialog" aria-modal="true"><div class="body"></div><div class="btns"></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var FAST=/[?&]fast=1/.test(location.search);
+function T(ms){return FAST?4:ms;}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function $(s){return document.querySelector(s);}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var RAM_MAX=12.7,VRAM_MAX=15;
+var NEED={64:4,256:9,1024:24};
+var vmSerial=0,S=null,modalOpen=false;
+function fmt(a){return Number.isInteger(a)?a.toFixed(1):String(+a.toFixed(2));}
+function freshVM(type){return {n:++vmSerial,type:type,vars:{},pkgs:['numpy','torch'],content:['sample_data/'],mounted:false,connected:false};}
+function has(arr,x){return arr.indexOf(x)>=0;}
+function add(arr,x){if(!has(arr,x))arr.push(x);}
+function E(msg,cost){return {err:true,out:msg,cost:cost||0};}
+function need(n){return (n in S.vm.vars)?null:E("NameError: name '"+n+"' is not defined");}
+function inc(k){S.flags[k]=(S.flags[k]||0)+1;}
+
+var mountCell={id:'mount',label:'mount',dur:500,code:'<span class=k>from</span> google.colab <span class=k>import</span> drive\ndrive.mount(<span class=s>"/content/drive"</span>)',
+ run:function(){if(S.vm.mounted)return {out:'Drive already mounted at /content/drive',cost:0};S.vm.mounted=true;return {out:'Mounted at /content/drive  (Drive \u21c4 this VM)',cost:1};}};
+
+var R1={name:'Out of Order',budget:0,idle:0,
+ goal:'Make the last cell print <b>20.0</b>. Tap \u25b6 on any cell, in any order.',
+ setup:function(){S.vm=freshVM('CPU');},
+ cells:[
+  {id:'get',label:'wget',dur:600,code:'<span class=c>!</span>wget -q lab.dev/scores.csv',run:function(){add(S.vm.content,'scores.csv');return {out:'saved \u2192 /content/scores.csv (the VM\u2019s disk)'};}},
+  {id:'load',label:'load',dur:450,code:'data = load_csv(<span class=s>"scores.csv"</span>)',run:function(){if(!has(S.vm.content,'scores.csv')){inc('fnf');return E("FileNotFoundError: 'scores.csv' is not on this VM\u2019s disk");}S.vm.vars.data={v:[10,20],gb:.4};S.flags.appendsK=0;return {out:'data = [10, 20]'};}},
+  {id:'app',label:'append',dur:400,code:'data.append(<span class=n>30</span>)  <span class=c># changes data in RAM</span>',run:function(){var e=need('data');if(e){inc('nameErr');return e;}var d=S.vm.vars.data;d.v.push(30);d.gb+=.2;S.flags.appendsK=(S.flags.appendsK||0)+1;if(S.flags.appendsK>1)S.flags.doubleAppend=d.v.slice();return {out:'data = ['+d.v.join(', ')+']'};}},
+  {id:'avg',label:'avg',dur:400,code:'avg = sum(data) / len(data)',run:function(){var e=need('data');if(e){inc('nameErr');return e;}var d=S.vm.vars.data.v;var a=d.reduce(function(x,y){return x+y;},0)/d.length;S.vm.vars.avg={v:a,gb:.1};return {out:'avg = '+fmt(a)};}},
+  {id:'print',label:'print',dur:350,code:'print(avg)  <span class=c># target: 20.0</span>',run:function(){var e=need('avg');if(e){inc('printNameErr');return e;}var a=S.vm.vars.avg.v;if(a===20)return {out:'20.0   \u2713 target hit',cls:'win',win:true};(S.flags.wrong=S.flags.wrong||[]).push(a);return {out:fmt(a)+'   \u2717 not 20.0. Same code, different RAM.',cls:'warn'};}}
+ ],
+ onRecycle:function(lost){if(has(lost,'scores.csv'))S.flags.r1wiped=1;},
+ insight:function(won){var f=S.flags,L=[];
+  if(f.doubleAppend)L.push('You ran <code>data.append(30)</code> more than once in the same kernel, so data became ['+f.doubleAppend.join(', ')+']. The code on the page never changed; the RAM did.');
+  if(f.wrong)L.push('<code>print(avg)</code> showed '+f.wrong.map(fmt).join(', then ')+'. It prints whatever <code>avg</code> is in the VM\u2019s RAM right now, not what the cells above it say.');
+  if(f.printNameErr||f.nameErr)L.push('NameError means you ran a cell before the cell that creates its variable. Where a cell sits on the page doesn\u2019t matter. The order you tap does.');
+  if(f.fnf)L.push('<code>load_csv</code> failed until <code>wget</code> put the file on the VM\u2019s <code>/content</code> disk.');
+  if(f.restarts)L.push('Restart kernel wiped RAM (<code>data</code>, <code>avg</code>) but <code>scores.csv</code> stayed on <code>/content</code>, so you didn\u2019t need to download it again.');
+  if(f.r1wiped)L.push('Changing runtime deleted the whole VM, including <code>/content/scores.csv</code>. More on that next round.');
+  if(!L.length)L.push('Clean run! Play again and tap <code>append</code> twice before <code>avg</code>: same code, different answer.');
+  L.push({core:'Your browser only drew these cells. Each \u25b6 sent code to a Linux VM in Google\u2019s cloud, and the [n] is the order that VM ran it.'});
+  return {lines:L,title:won?'Round 1 cleared':'Round over',sub:'Execution order: '+(S.moves.filter(function(m){return m.k==='run';}).length)+' runs'};}
+};
+
+var R2={name:'The Runtime Switch',budget:20,idle:0,
+ goal:'Train the model in <b>20 sim-min</b>. CPU is way too slow, so you need a GPU. Your features took 40 min to build.',
+ setup:function(){var vm=freshVM('CPU');vm.connected=true;vm.content.push('dataset/','features.npy');vm.vars.features={v:'50k\u00d7512',gb:2.1};S.vm=vm;S.exec=2;
+  S.cells.get={count:1,out:'unzipped \u2192 /content/dataset/',cls:'ok'};S.cells.prep={count:2,out:'features.npy written to /content (40 min on CPU)',cls:'ok'};S.opts.batch=1024;},
+ cells:[
+  {id:'get',label:'wget',dur:600,code:'<span class=c>!</span>wget -q lab.dev/data.zip && unzip -q data.zip',run:function(){add(S.vm.content,'dataset/');return {out:'unzipped \u2192 /content/dataset/',cost:2};}},
+  {id:'prep',label:'preprocess',dur:1300,code:'features = preprocess(<span class=s>"dataset/"</span>)  <span class=c># slow: 12 min</span>',run:function(){if(!has(S.vm.content,'dataset/'))return E("FileNotFoundError: 'dataset/' (this VM\u2019s /content is empty)");inc('rePrep');S.vm.vars.features={v:'50k\u00d7512',gb:2.1};add(S.vm.content,'features.npy');return {out:'features.npy rebuilt in /content (12 min)',cost:12};}},
+  mountCell,
+  {id:'save',label:'cp \u2192 Drive',dur:500,code:'<span class=c>!</span>cp features.npy /content/drive/MyDrive/',run:function(){if(!S.vm.mounted){inc('saveNoMount');return E("cp: cannot create '/content/drive/MyDrive/': No such file or directory (Drive isn\u2019t mounted on this VM)");}if(!has(S.vm.content,'features.npy'))return E("cp: cannot stat 'features.npy': No such file or directory");add(S.drive,'features.npy');return {out:'copied \u2192 MyDrive/features.npy (survives VM resets)',cost:1};}},
+  {id:'load',label:'load Drive',dur:450,code:'features = np.load(<span class=s>"/content/drive/MyDrive/features.npy"</span>)',run:function(){if(!S.vm.mounted){inc('loadNoMount');return E('FileNotFoundError: /content/drive/... (mount Drive on this VM first)');}if(!has(S.drive,'features.npy'))return E('FileNotFoundError: features.npy is not in your Drive');S.vm.vars.features={v:'50k\u00d7512',gb:2.1};return {out:'features loaded from Drive \u2192 RAM (2.1 GB)',cost:1};}},
+  {id:'train',label:'train',dur:900,code:'model = train(features, batch={batch})',run:function(){var e=need('features');if(e)return e;var b=S.opts.batch;
+   if(S.vm.type==='CPU'){inc('cpuTrain');return {out:'\ud83d\udc22 epoch 1/20 ... ETA 2h 10m on CPU. Interrupted: this job needs a GPU runtime.',cls:'warn',cost:6};}
+   var g=NEED[b];if(g>VRAM_MAX){inc('oom');S.flags.oomBatch=b;return {err:true,oom:true,out:'RuntimeError: CUDA out of memory. Tried to allocate '+g+' GB; a T4 has 15 GB. Kernel restarted.',cost:2};}
+   S.vramShow=g;return {out:'\u2713 20 epochs on T4 \u00b7 val acc 0.91 \u00b7 VRAM peak '+g+' GB',cls:'win',cost:b===64?9:5,win:true};}}
+ ],
+ onRecycle:function(lost){if(has(lost,'features.npy')&&!has(S.drive,'features.npy'))S.flags.wipedUnsaved=1;if(has(S.drive,'features.npy'))S.flags.savedBeforeSwitch=1;},
+ insight:function(won){var f=S.flags,L=[];
+  if(f.wipedUnsaved)L.push('You switched runtime while <code>features.npy</code> only lived in <code>/content</code>. Changing runtime type deletes the VM: RAM, pip installs and <code>/content</code> all go with it.'+(f.rePrep?' Rebuilding it cost '+(12*f.rePrep+2)+' sim-min.':''));
+  if(won&&f.savedBeforeSwitch)L.push('You copied <code>features.npy</code> to Drive before switching, so the new GPU VM loaded it in 1 min instead of rebuilding it in 14.');
+  if(f.saveNoMount)L.push('<code>cp</code> to <code>/content/drive</code> failed until you mounted Drive. That folder only exists on a VM after <code>drive.mount()</code> runs.');
+  if(f.loadNoMount)L.push('Mounts don\u2019t survive a VM reset either: the fresh VM needed <code>drive.mount()</code> again.');
+  if(f.cpuTrain)L.push('Training on CPU burned '+(6*f.cpuTrain)+' sim-min for a single epoch. The same job on a T4 GPU takes about 5.');
+  if(f.oom)L.push('<code>batch='+f.oomBatch+'</code> needed about '+NEED[f.oomBatch]+' GB of VRAM, but a T4 has 15 GB. CUDA ran out of memory, the kernel restarted, and RAM was wiped, so <code>features</code> had to be reloaded.');
+  if(!won&&!L.length)L.push('The clock ran out. Every action costs time, and rebuilding lost state costs the most.');
+  L.push({core:'Rule of thumb: mount Drive, save anything expensive, then switch runtime.'});
+  return {lines:L,title:won?'Model trained on GPU':'Deadline missed',sub:won?'Finished with '+(R2.budget-S.clock)+' sim-min to spare':'Used '+S.clock+' of '+R2.budget+' sim-min'};}
+};
+
+var R3={name:'Survive the Disconnect',budget:22,idle:45,
+ goal:'Ship <b>final.pt</b> to Drive (6 epochs) in 22 sim-min. The VM can vanish anytime, and it drops if you idle.',
+ setup:function(){S.vm=freshVM('GPU');S.opts.batch=256;S.opts.save='content';S.ck={content:0,drive:0};},
+ cells:[
+  {id:'pip',label:'pip install',dur:700,code:'<span class=c>!</span>pip install -q tinyllm',run:function(){if(has(S.vm.pkgs,'tinyllm'))return {out:'Requirement already satisfied: tinyllm',cost:0};S.vm.pkgs.push('tinyllm');return {out:'Successfully installed tinyllm-0.3 (on this VM)',cost:2};}},
+  mountCell,
+  {id:'load',label:'resume',dur:500,code:'<span class=k>import</span> tinyllm\nmodel = tinyllm.resume()  <span class=c># newest ckpt it can see</span>',run:function(){if(!has(S.vm.pkgs,'tinyllm')){inc('pipMissing');if(S.flags.recycles)S.flags.pipAfterReset=1;return E("ModuleNotFoundError: No module named 'tinyllm'");}
+   var e=0,src='scratch';if(S.vm.mounted&&S.ck.drive){e=S.ck.drive;src='Drive';}else if(has(S.vm.content,'ckpt.pt')&&S.ck.content){e=S.ck.content;src='/content';}
+   if(!S.vm.mounted&&S.ck.drive)S.flags.resumeNoMount=1;if(src==='Drive')S.flags.resumedDrive=e;
+   S.vm.vars.model={v:'epoch '+e,gb:1.2,epoch:e};return {out:src==='scratch'?'new model (epoch 0/6)':'resumed from '+src+' ckpt \u2192 epoch '+e+'/6',cost:1};}},
+  {id:'fit',label:'fit',dur:900,code:'model.fit(epochs=<span class=n>2</span>, batch={batch},\n          save_to={save})',run:function(){var e=need('model');if(e)return e;var m=S.vm.vars.model,b=S.opts.batch;
+   if(S.opts.save==='drive'&&!S.vm.mounted){inc('saveNoMount');return E("FileNotFoundError: '/content/drive/MyDrive/ckpt' (Drive isn\u2019t mounted on this VM)",1);}
+   var g=NEED[b];if(g>VRAM_MAX){inc('oom');S.flags.oomBatch=b;return {err:true,oom:true,out:'RuntimeError: CUDA out of memory. Tried to allocate '+g+' GB; a T4 has 15 GB. Kernel restarted.',cost:2};}
+   if(m.epoch>=6)return {out:'already at 6/6 epochs. Export it!',cost:0};
+   var from=m.epoch;m.epoch=Math.min(6,m.epoch+2);m.v='epoch '+m.epoch;S.vramShow=3+g;
+   if(S.opts.save==='drive'){S.ck.drive=m.epoch;add(S.drive,'ckpt.pt');S.flags.savedDrive=1;}else{S.ck.content=m.epoch;add(S.vm.content,'ckpt.pt');}
+   var r={out:'epochs '+from+'\u2192'+m.epoch+' \u2713 checkpoint \u2192 '+(S.opts.save==='drive'?'Drive':'/content'),cost:b===64?5:3};
+   if(m.epoch>=4&&!S.flags.forced){S.flags.forced=1;r.after=function(){return sleep(T(500)).then(function(){return recycle('disconnect');});};}
+   return r;}},
+  {id:'export',label:'export',dur:500,code:'model.export(<span class=s>"/content/drive/MyDrive/final.pt"</span>)',run:function(){var e=need('model');if(e)return e;var m=S.vm.vars.model;if(m.epoch<6)return E('ValueError: model is at epoch '+m.epoch+'/6. Keep training.');if(!S.vm.mounted)return E("FileNotFoundError: '/content/drive/MyDrive' (mount Drive first)");add(S.drive,'final.pt');return {out:'\u2713 final.pt saved to Drive. Shipped!',cls:'win',cost:1,win:true};}}
+ ],
+ onRecycle:function(lost){if(S.ck.content>S.ck.drive){S.flags.lostCkpt=Math.max(S.flags.lostCkpt||0,S.ck.content);}S.ck.content=0;},
+ insight:function(won){var f=S.flags,L=[];
+  if(f.lostCkpt)L.push('When the runtime disconnected, <code>ckpt.pt</code> (epoch '+f.lostCkpt+') was in <code>/content</code>. It died with the VM, so training restarted from epoch 0.');
+  if(f.resumedDrive)L.push('Your checkpoint was on Drive when the VM was reclaimed, so <code>tinyllm.resume()</code> picked up at epoch '+f.resumedDrive+' on the new VM.');
+  if(f.pipAfterReset)L.push('<code>import tinyllm</code> failed on the fresh VM. pip installs live on the VM\u2019s disk, so every new VM needs <code>!pip install</code> again.');
+  else if(f.pipMissing)L.push('<code>import tinyllm</code> fails until <code>!pip install</code> runs on this VM.');
+  if(f.resumeNoMount)L.push('<code>resume()</code> ran before <code>drive.mount()</code>, so it couldn\u2019t see your Drive checkpoint.');
+  if(f.idleDisc)L.push('You sat idle for 45 s and the session dropped. Real Colab also disconnects idle sessions and caps total session length.');
+  if(f.oom)L.push('<code>batch='+f.oomBatch+'</code> blew past the T4\u2019s 15 GB of VRAM. The kernel restarted and wiped <code>model</code> from RAM.');
+  if(!won&&!L.length)L.push('The session clock ran out. Every reinstall, remount and retrain costs time.');
+  L.push({core:'The Colab loop: pip install, mount Drive, resume from Drive, train with checkpoints to Drive, export to Drive. Assume the VM can vanish at any moment.'});
+  return {lines:L,title:won?'Model shipped':'Session lost',sub:won?'Shipped with '+(R3.budget-S.clock)+' sim-min left':'Used '+S.clock+' of '+R3.budget+' sim-min'};}
+};
+var ROUNDS=[R1,R2,R3];
+var OPTS={batch:[64,256,1024],save:['content','drive']};
+function optLabel(k,v){if(k==='save')return v==='drive'?'"/content/drive/MyDrive/ckpt"':'"/content/ckpt"';return String(v);}
+var LABEL={switch:'\u267b Runtime type changed. Deleting this VM and allocating a fresh one\u2026',disconnect:'\u26a1 Runtime disconnected: VM reclaimed. Reconnecting to a new VM\u2026',idle:'\ud83d\udca4 Idle timeout. Session dropped. Reconnecting to a new VM\u2026'};
+var SHORT={switch:'switch',disconnect:'disconnect',idle:'idle drop'};
+var COST={switch:2,disconnect:1,idle:1};
+
+function startRound(i){
+ vmSerial=0;
+ S={r:i,vm:null,drive:[],clock:0,exec:0,cells:{},moves:[],flags:{},busy:false,over:false,opts:{batch:256,save:'content'},ck:{content:0,drive:0},vramShow:0,oomFlash:false,idleLeft:ROUNDS[i].idle,token:Math.random()};
+ ROUNDS[i].setup();
+ $('#start').classList.add('hidden');$('#end').classList.add('hidden');closeModal();
+ $('#deck').className='deck';
+ render();$('#nb').scrollTop=0;
+}
+function staleAll(){Object.keys(S.cells).forEach(function(k){S.cells[k].stale=true;});}
+function overBudget(){var b=ROUNDS[S.r].budget;return b&&S.clock>b;}
+function cellEl(id){return document.querySelector('.cell[data-id="'+id+'"]');}
+function deckMsg(t){var d=$('#dmsg');d.textContent=t;d.classList.toggle('on',!!t);}
+function wire(st){var d=$('#deck');d.classList.remove('busy','conn','down');if(st)d.classList.add(st);}
+var toastT;
+function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on');},FAST?50:2600);}
+
+async function connect(){wire('conn');deckMsg('Connecting\u2026 allocating a '+(S.vm.type==='GPU'?'T4 GPU':'CPU')+' VM in Google\u2019s cloud');await sleep(T(900));S.vm.connected=true;deckMsg('');wire('');render();}
+
+async function runCell(id){
+ if(!S||S.busy||S.over)return;
+ var cfg=ROUNDS[S.r],c=null;cfg.cells.forEach(function(x){if(x.id===id)c=x;});if(!c)return;
+ var tok=S.token;S.busy=true;S.idleLeft=cfg.idle;S.vramShow=0;S.oomFlash=false;
+ var el=cellEl(id);if(el)el.classList.add('running');
+ if(!S.vm.connected)await connect();
+ wire('busy');await sleep(T(c.dur||600));
+ if(tok!==S.token)return;
+ var res=c.run()||{};
+ S.exec++;
+ S.cells[id]={count:S.exec,out:res.out||'',cls:res.err?'err':(res.cls||'ok'),stale:false};
+ S.clock+=res.cost||0;
+ S.moves.push({k:'run',label:'['+S.exec+'] '+c.label+(res.err?' \u2717':''),cls:S.cells[id].cls});
+ wire('');
+ if(res.oom){S.oomFlash=true;S.vm.vars={};S.exec=0;staleAll();S.cells[id].stale=false;toast('\ud83d\udca5 CUDA out of memory: kernel restarted, RAM wiped');}
+ S.busy=false;render();
+ var ne=cellEl(id);if(ne){ne.classList.add('flash');setTimeout(function(){ne.classList.remove('flash');},600);}
+ if(overBudget())return endRound(false);
+ if(res.win)return endRound(true);
+ if(res.after)await res.after();
+}
+
+async function recycle(reason,type){
+ var cfg=ROUNDS[S.r],vm=S.vm,tok=S.token;S.busy=true;
+ var lostFiles=vm.content.filter(function(f){return f!=='sample_data/';}),lostVars=Object.keys(vm.vars),lostPk=vm.pkgs.filter(function(p){return p!=='numpy'&&p!=='torch';});
+ if(cfg.onRecycle)cfg.onRecycle(lostFiles);
+ var d=$('#deck');d.classList.add('recycling');
+ $$('#tRam .chip, #tDisk .chip').forEach(function(x){if(x.textContent!=='sample_data/')x.classList.add('drop');});
+ $$('#tDrive .chip').forEach(function(x){x.classList.add('safe');});
+ deckMsg(LABEL[reason]);wire('down');
+ await sleep(T(1500));
+ if(tok!==S.token)return;
+ S.vm=freshVM(type||vm.type);S.vm.connected=true;
+ S.clock+=COST[reason];S.exec=0;staleAll();inc('recycles');S.flags.appendsK=0;
+ if(S.r===2)S.ck.content=0;
+ S.moves.push({k:'recycle',label:'\u267b '+SHORT[reason],cls:'rec'});
+ d.classList.remove('recycling');deckMsg('');wire('');
+ S.busy=false;S.idleLeft=cfg.idle;S.vramShow=0;render();
+ var lost=lostVars.concat(lostFiles,lostPk);
+ toast('\u267b New VM #'+S.vm.n+(lost.length?'. Lost: '+lost.slice(0,5).join(', ')+(lost.length>5?'\u2026':''):'')+(S.drive.length?'. Drive kept: '+S.drive.join(', '):''));
+ if(overBudget())endRound(false);
+}
+
+function restartKernel(){
+ if(!S||S.busy||S.over)return;var cfg=ROUNDS[S.r];
+ var lost=Object.keys(S.vm.vars);S.vm.vars={};S.exec=0;staleAll();S.flags.appendsK=0;inc('restarts');
+ S.clock+=cfg.budget?1:0;S.moves.push({k:'restart',label:'\u27f2 restart',cls:'rec'});S.idleLeft=cfg.idle;S.vramShow=0;render();
+ var d=$('#deck');d.classList.add('kflash');setTimeout(function(){d.classList.remove('kflash');},700);
+ toast('\u27f2 Kernel restarted. RAM cleared'+(lost.length?' ('+lost.join(', ')+')':'')+'; /content kept.');
+ if(overBudget())endRound(false);
+}
+function askRuntime(){
+ if(!S||S.busy||S.over)return;var to=S.vm.type==='CPU'?'GPU':'CPU';
+ openModal('<h3>Change runtime type to '+(to==='GPU'?'T4 GPU':'CPU')+'?</h3><p>Colab will <b>disconnect and delete this VM</b>. Kernel RAM, pip installs and everything in <code>/content</code> go with it. Files saved to Drive are safe.</p>',
+  [{t:'Cancel',k:'ghost',id:'cancelSwitch'},{t:'Switch to '+to,k:'primary',id:'confirmSwitch',fn:function(){recycle('switch',to);}}]);
+}
+function openModal(h,btns){var m=$('#modal');m.querySelector('.body').innerHTML=h;var bx=m.querySelector('.btns');bx.innerHTML='';
+ btns.forEach(function(b){var B=document.createElement('button');B.className='btn '+(b.k||'');B.textContent=b.t;if(b.id)B.id=b.id;B.onclick=function(){closeModal();if(b.fn)b.fn();};bx.appendChild(B);});
+ m.classList.remove('hidden');modalOpen=true;setTimeout(function(){if(bx.lastChild)bx.lastChild.focus();},30);}
+function closeModal(){$('#modal').classList.add('hidden');modalOpen=false;}
+$('#modal').addEventListener('click',function(e){if(e.target.id==='modal')closeModal();});
+
+function cycleOpt(k){if(!S||S.busy||S.over||!S.opts[k])return;var a=OPTS[k];var i=a.indexOf(S.opts[k]);S.opts[k]=a[(i+1)%a.length];renderCells();}
+
+function endRound(won){
+ S.over=true;S.won=won;var cfg=ROUNDS[S.r];var ins=cfg.insight(won);var L=[];
+ var out=ins.lines;
+ var stars=0;if(won){if(!cfg.budget){var runs=S.moves.filter(function(m){return m.k==='run';}).length;stars=runs<=5?3:runs<=8?2:1;}else{var left=cfg.budget-S.clock;stars=left>=cfg.budget*.3?3:left>=cfg.budget*.1?2:1;}}
+ var last=S.r===ROUNDS.length-1;
+ var h='<div class="kick">Round '+(S.r+1)+'/3 \u00b7 '+cfg.name+'</div>'+
+  '<div class="verdict" id="verdict">'+(won?'\u2705 ':'\u274c ')+ins.title+'</div>'+
+  '<div class="stars">'+(won?'\u2605\u2605\u2605'.slice(0,stars)+'<span style="opacity:.25">'+'\u2605\u2605\u2605'.slice(0,3-stars)+'</span>':'')+'</div>'+
+  '<div class="sub2">'+esc(ins.sub)+'</div>'+
+  '<div class="lbl">Your moves</div><div class="moves">'+S.moves.slice(-14).map(function(m){return '<span class="mv '+m.cls+'">'+esc(m.label)+'</span>';}).join('')+'</div>'+
+  '<div class="lbl">Why that happened</div><ul class="why" id="why">'+out.map(function(l){return typeof l==='string'?'<li>'+l+'</li>':'<li class="core">'+l.core+'</li>';}).join('')+'</ul>'+
+  '<div class="btns"><button class="btn" id="again">\u21bb Play again</button><button class="btn primary" id="next">'+(last?'Back to round 1':'Next round \u25b6')+'</button></div>'+
+  '<p class="honest"><b>Simplified model.</b> Timings, RAM/VRAM budgets and disconnect limits are illustrative. Real Colab limits vary by Free/Pro tier and are allocated dynamically.</p>';
+ var sh=$('#end .sheet');sh.innerHTML=h;$('#end').classList.remove('hidden');
+ $('#again').onclick=function(){startRound(S.r);};
+ $('#next').onclick=function(){startRound(last?0:S.r+1);};
+ try{var best=+localStorage.getItem('colabBench.best')||0;if(won&&S.r+1>best)localStorage.setItem('colabBench.best',String(S.r+1));}catch(e){}
+ setTimeout(function(){var n=$('#next');if(n)n.focus();},50);
+}
+function render(){if(!S)return;var cfg=ROUNDS[S.r];
+ $('#rNum').textContent='Round '+(S.r+1)+'/3';$('#rName').textContent=cfg.name;
+ var ck=$('#clock');
+ if(cfg.budget){ck.textContent='\u23f1 '+S.clock+'/'+cfg.budget+' min';ck.classList.toggle('hot',S.clock>=cfg.budget*.75);}
+ else{ck.textContent='runs '+S.moves.filter(function(m){return m.k==='run';}).length;ck.classList.remove('hot');}
+ $('#goal').innerHTML=cfg.goal;
+ renderDeck();renderCells();
+ $('#rtTxt').textContent='Runtime \u2192 '+(S.vm.type==='CPU'?'GPU':'CPU');
+}
+function chip(t,title){return '<span class="chip" title="'+esc(title||t)+'">'+esc(t)+'</span>';}
+function renderDeck(){var vm=S.vm,d=$('#deck');var cfg=ROUNDS[S.r];
+ d.dataset.rt=vm.type;d.dataset.conn=vm.connected?'1':'0';
+ $('#vmName').textContent='VM #'+vm.n+' \u00b7 '+(vm.type==='GPU'?'T4 GPU':'CPU');
+ $('#vmSub').textContent=vm.connected?'runs your code \u00b7 Linux':'not connected yet';
+ var ram=0;if(vm.connected){ram=0.6;Object.keys(vm.vars).forEach(function(k){ram+=vm.vars[k].gb;});}
+ var rb=$('#ramBar');rb.style.width=Math.min(100,ram/RAM_MAX*100)+'%';rb.className=ram/RAM_MAX>.7?'hi':'';
+ $('#ramTxt').textContent=ram.toFixed(1)+' / '+RAM_MAX+' GB';
+ var vb=$('#vramBar'),mv=$('#mVram');
+ if(vm.type==='GPU'){mv.classList.remove('off');var base=vm.vars.model?1.2:0;var v=S.oomFlash?VRAM_MAX:Math.max(base,S.vramShow||0);vb.style.width=Math.min(100,v/VRAM_MAX*100)+'%';vb.className=S.oomFlash?'boom':(v/VRAM_MAX>.7?'hi':'');$('#vramTxt').textContent=S.oomFlash?'OOM! needed '+NEED[S.flags.oomBatch]+' GB':v.toFixed(1)+' / '+VRAM_MAX+' GB';}
+ else{mv.classList.add('off');vb.style.width='0';vb.className='';$('#vramTxt').textContent='no GPU on CPU VM';}
+ var vk=Object.keys(vm.vars);
+ $('#tRam').innerHTML=vk.length?vk.map(function(k){var v=vm.vars[k].v;var s=Array.isArray(v)?'['+v.join(',')+']':(typeof v==='number'?fmt(v):String(v));return chip(k+'='+s);}).join(''):'<i class="empty">empty</i>';
+ var fl=vm.connected?vm.content:[];
+ $('#tDisk').innerHTML=fl.length?fl.map(function(f){return chip(f==='ckpt.pt'?'ckpt\u00b7e'+S.ck.content:f,f);}).join(''):'<i class="empty">no VM yet</i>';
+ var dt=$('#driveTray');dt.classList.toggle('locked',!vm.mounted);
+ $('#driveH').innerHTML=vm.mounted?'Drive <em>mounted</em>':'Drive \ud83d\udd12';
+ $('#tDrive').innerHTML=S.drive.length?S.drive.map(function(f){return chip(f==='ckpt.pt'?'ckpt\u00b7e'+S.ck.drive:f,f);}).join(''):'<i class="empty">'+(vm.mounted?'empty':'not mounted')+'</i>';
+ $('#pkgs').textContent='pip: '+vm.pkgs.join(' ');
+ renderIdle();
+}
+function renderIdle(){var cfg=ROUNDS[S.r],el=$('#idle');if(!cfg.idle){el.textContent='';return;}var s=Math.max(0,S.idleLeft);el.textContent='idle drop in 0:'+(s<10?'0':'')+s;el.classList.toggle('hot',s<=15);}
+function codeHTML(c){return c.replace(/\{(batch|save)\}/g,function(_,k){return '<button class="opt" data-opt="'+k+'" aria-label="Change '+k+'">'+esc(optLabel(k,S.opts[k]))+'</button>';});}
+var PLAY='<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
+function renderCells(){var cfg=ROUNDS[S.r];
+ $('#nb').innerHTML=cfg.cells.map(function(c,i){var st=S.cells[c.id]||{};
+  return '<div class="cell'+(st.stale?' stale':'')+'" data-id="'+c.id+'"><div class="gut"><button class="run" data-run="'+c.id+'" aria-label="Run cell '+(i+1)+'">'+PLAY+'</button><span class="cnt">['+(st.count||'&nbsp;')+']</span><kbd>'+(i+1)+'</kbd></div><div class="cb"><pre class="code">'+codeHTML(c.code)+'</pre>'+(st.out?'<div class="out '+st.cls+'">'+esc(st.out)+'</div>':'')+'</div></div>';}).join('');
+}
+$('#nb').addEventListener('click',function(e){var r=e.target.closest('[data-run]');if(r){runCell(r.getAttribute('data-run'));return;}var o=e.target.closest('[data-opt]');if(o)cycleOpt(o.getAttribute('data-opt'));});
+$('#restartBtn').onclick=restartKernel;$('#rtBtn').onclick=askRuntime;
+$('#home').onclick=function(){if(S&&S.busy)return;if(S){S.over=true;S.token=Math.random();}$('#end').classList.add('hidden');$('#start').classList.remove('hidden');};
+$('#info').onclick=function(){openModal('<h3>What\u2019s real here</h3><p>Real: code runs on a remote Linux VM, not in your browser; cells run in the order you run them; restart clears RAM but keeps <code>/content</code>; changing runtime or a disconnect gives you a fresh VM (RAM, pip installs, <code>/content</code> gone) while Drive files survive; GPUs have fixed VRAM and oversized batches OOM.<br><br><b>Simplified:</b> timings, RAM/VRAM budgets and disconnect limits are illustrative. Real Colab limits vary by Free/Pro tier and are allocated dynamically.</p>',[{t:'Got it',k:'primary'}]);};
+$$('[data-start]').forEach(function(b){b.onclick=function(){startRound(+b.getAttribute('data-start'));};});
+$('#go').onclick=function(){startRound(0);};
+document.addEventListener('keydown',function(e){if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(modalOpen){if(e.key==='Escape')closeModal();return;}
+ if(!$('#end').classList.contains('hidden')){if(e.key==='n'||e.key==='N'){$('#next').click();e.preventDefault();}else if(e.key==='a'||e.key==='A'){$('#again').click();}return;}
+ if(!$('#start').classList.contains('hidden')){if(e.key==='Enter'&&document.activeElement===document.body){startRound(0);e.preventDefault();}return;}
+ if(!S)return;
+ if(/^[1-9]$/.test(e.key)){var c=ROUNDS[S.r].cells[+e.key-1];if(c){runCell(c.id);e.preventDefault();}}
+ else if(e.key==='r'||e.key==='R')restartKernel();
+ else if(e.key==='g'||e.key==='G')askRuntime();
+ else if(e.key==='b'||e.key==='B')cycleOpt('batch');
+ else if(e.key==='s'||e.key==='S')cycleOpt('save');
+});
+setInterval(function(){if(!S||S.over||S.busy||modalOpen)return;if(!$('#start').classList.contains('hidden')||!$('#end').classList.contains('hidden'))return;var cfg=ROUNDS[S.r];if(!cfg.idle||!S.vm.connected)return;S.idleLeft--;if(S.idleLeft<=0){inc('idleDisc');recycle('idle');}else renderIdle();},1000);
+window.__colab={get S(){return S;},run:runCell,restart:restartKernel,start:startRound,recycle:recycle,cycleOpt:cycleOpt,rounds:ROUNDS};
+startRound(0);$('#start').classList.remove('hidden');
+})();
+</script>
+</body></html>
