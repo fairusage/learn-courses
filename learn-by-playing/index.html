@@ -1,0 +1,438 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark">
+<title>When the Rules Are the Lesson</title>
+<style>/* ===== Shared course engine: STRUCTURE ONLY. Look & feel comes from each course's theme.css ===== */
+:root{
+ --bg:#fafafa;--surface:#fff;--ink:#1a1a1a;--muted:#666;--line:#e2e2e2;--accent:#3b5bdb;--accent-ink:#fff;--accent-soft:#e8ecfd;
+ --ok:#1b8a52;--ok-soft:#e3f5ea;--bad:#c83232;--bad-soft:#fbe7e7;--warn:#8a5a00;--warn-soft:#fff3d6;
+ --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-head:var(--font-body);--font-ui:var(--font-body);
+ --radius:12px;--maxw:680px;--nav-h:72px}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--surface:#1b1b1b;--ink:#eee;--muted:#9a9a9a;--line:#2c2c2c;--accent:#8ea2ff;--accent-ink:#111;--accent-soft:#232a45;--ok:#4fd08f;--ok-soft:#12301f;--bad:#ff7d7d;--bad-soft:#3a1717;--warn:#ffc760;--warn-soft:#33270e}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:17px/1.6 var(--font-body);background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;overflow-x:hidden}
+h1,h2,h3{font-family:var(--font-head);line-height:1.2}
+.e-top{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 16px 8px;border-bottom:1px solid var(--line);font-family:var(--font-ui)}
+.e-bar{height:5px;background:var(--line);border-radius:9px;overflow:hidden}.e-bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.e-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:5px;letter-spacing:.02em}
+.e-main{max-width:var(--maxw);margin:0 auto;padding:18px 16px calc(var(--nav-h) + 40px)}
+.e-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:10px;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.e-btn{font:600 16px var(--font-ui);border:0;border-radius:var(--radius);padding:13px 18px;min-width:120px;min-height:48px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.e-btn.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line)}.e-btn[disabled]{opacity:.4;cursor:default}
+.e-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:14px 0}
+.e-tag{display:inline-block;font:600 12px var(--font-ui);padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:0 6px 6px 0;vertical-align:middle}
+.e-star{background:#ffd54a;color:#3d2e00}
+.e-key{border:1px solid var(--ok);background:var(--ok-soft);border-radius:var(--radius);padding:12px 14px;margin:16px 0}
+.e-claims{background:var(--warn-soft);border-radius:var(--radius);padding:10px 14px;margin:14px 0;font-size:15px}
+.e-claims ul{margin:.3em 0 0;padding-left:0;list-style:none}.e-claims li{margin:6px 0}
+.e-claim{display:inline-block;font:700 10.5px var(--font-ui);letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;margin-right:6px;border:1px solid currentColor;color:var(--warn)}
+.e-claim[data-k=promo]{color:var(--bad)}.e-claim[data-k=speculation]{color:var(--accent)}.e-claim[data-k=missing]{color:var(--muted)}.e-claim[data-k=opinion],.e-claim[data-k=forecast]{color:var(--accent)}.e-claim[data-k=mismatch]{color:var(--bad)}
+.e-opt{display:block;width:100%;text-align:left;font:16px/1.4 var(--font-ui);color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:8px 0;cursor:pointer;min-height:48px}
+.e-opt:hover:not([disabled]){border-color:var(--accent)}.e-opt[disabled]{cursor:default}
+.e-opt.ok{border-color:var(--ok);background:var(--ok-soft)}.e-opt.bad{border-color:var(--bad);background:var(--bad-soft)}.e-opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.e-fb{border-radius:10px;padding:10px 12px;margin-top:6px;font:15px/1.45 var(--font-ui)}.e-fb.ok{background:var(--ok-soft)}.e-fb.bad{background:var(--bad-soft)}
+.e-score{font:800 44px var(--font-head);color:var(--accent);margin:.1em 0}
+.e-muted{color:var(--muted)}.e-small{font-size:14px}
+.ix{margin:18px 0}
+a{color:var(--accent)}
+img,svg,canvas{max-width:100%}
+
+/* ---- course theme ---- */
+/* DESIGN BRIEF: "The Rulebook" (Game Night)
+   Topic: Game-Anything, an open-source tool that makes coding agents turn any subject into a browser game whose RULES are the lesson,
+     checked by "wrong-on-purpose" bots. (Better Stack, 6:42)
+   Mood: playful, bright, tactile, confident. A board-game night, not a classroom and not a terminal.
+   Metaphor: a tabletop game box + its rulebook. Lessons are "Levels", key takeaways are "Rule learned", claim checks are the
+     "Referee's notes", quizzes are "Checkpoints", the exam is the "Boss level", the starred lesson is the "Power-up", apply = "Your turn".
+   Palette: light = lavender game table, white sticker cards with thick indigo outlines and hard offset shadows, tomato / teal / sunflower tokens.
+     dark = night game table (deep indigo), glowing token colours, soft violet outlines.
+   Type: chunky rounded heavy headings (ui-rounded / SF Rounded / Nunito fallbacks), system sans for reading. Big round corners.
+   Deliberately unlike the Attention Ledger (serif broadsheet) and the Bubble Desk (amber mono terminal). */
+:root{--edge:#1d1b3a;--shadow:#1d1b3a;--yellow:#ffc93c;--teal:#00a19b;--tomato:#ff4f5e;
+ --bg:#efeaff;--surface:#ffffff;--ink:#1d1b3a;--muted:#5d5980;--line:#d6cff5;--accent:#e8364a;--accent-ink:#fff;--accent-soft:#ffe1e5;
+ --ok:#0b8a6c;--ok-soft:#d9f5ec;--bad:#d3263a;--bad-soft:#ffe1e5;--warn:#8a5a00;--warn-soft:#fff2c9;
+ --font-head:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Arial Rounded MT Bold",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-ui:var(--font-head);--radius:16px;--dot:rgba(29,27,58,.09)}
+@media (prefers-color-scheme:dark){:root{--edge:#5a52a6;--shadow:#06050f;--yellow:#ffd25e;--teal:#2fd3c7;--tomato:#ff6b78;
+ --bg:#151330;--surface:#201d45;--ink:#f1eeff;--muted:#aaa4d6;--line:#37326b;--accent:#ff6b78;--accent-ink:#1a0509;--accent-soft:#3d1830;
+ --ok:#4fe0b4;--ok-soft:#123630;--bad:#ff7b88;--bad-soft:#3d1830;--warn:#ffd25e;--warn-soft:#2f2816;--dot:rgba(241,238,255,.06)}}
+body{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.4px,transparent 1.6px);background-size:18px 18px}
+h2{font-size:27px;font-weight:900;letter-spacing:-.01em;margin:.2em 0 .5em}
+h3{font-weight:800}
+.e-top{background:var(--bg);border-bottom:2.5px solid var(--edge)}
+.e-bar{height:10px;border:2px solid var(--edge);background:var(--surface);border-radius:99px}
+.e-bar>i{background:repeating-linear-gradient(90deg,var(--tomato) 0 14px,var(--yellow) 14px 28px,var(--teal) 28px 42px);border-radius:99px}
+.e-meta{font:800 12px var(--font-head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:6px}
+.e-nav{background:var(--bg);border-top:2.5px solid var(--edge)}
+.e-btn{font:900 16px var(--font-head);border:2.5px solid var(--edge);border-radius:14px;box-shadow:4px 4px 0 var(--shadow);flex:1;max-width:230px;min-height:52px;letter-spacing:.02em;transition:transform .06s}
+.e-btn:active:not([disabled]){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}
+.e-btn.sec{background:var(--surface);border:2.5px solid var(--edge)}
+.e-btn[disabled]{box-shadow:none}
+.e-tag{font:800 12px var(--font-head);text-transform:uppercase;letter-spacing:.06em;background:var(--teal);color:#fff;border:2px solid var(--edge);padding:2px 10px}
+.e-star{background:var(--yellow);color:#1d1b3a}
+.e-lesson-head .e-muted{font:700 12px var(--font-head);display:block;margin-top:2px}
+.lede{font-size:18.5px;line-height:1.55}
+.e-card{border:2.5px solid var(--edge);box-shadow:4px 4px 0 var(--shadow);border-radius:18px}
+.e-key{border:2.5px solid var(--edge);border-radius:18px;background:var(--ok-soft);box-shadow:4px 4px 0 var(--shadow);font-weight:600;position:relative;padding:14px 14px 14px 52px}
+.e-key::before{content:"📜";position:absolute;left:14px;top:12px;font-size:24px}
+.e-key b{font-family:var(--font-head);color:var(--ok);text-transform:uppercase;letter-spacing:.05em;font-size:13px;display:block}
+.e-claims{border:2px dashed var(--edge);border-radius:18px;background:var(--warn-soft)}
+.e-claims>b{font-family:var(--font-head);text-transform:uppercase;letter-spacing:.05em;font-size:13px}
+.e-claims>b::before{content:"🦓 "}
+.e-opt{border:2.5px solid var(--edge);border-radius:14px;font:600 16px/1.4 var(--font-body);box-shadow:3px 3px 0 var(--shadow);min-height:52px;transition:transform .06s}
+.e-opt:active:not([disabled]){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.e-opt.ok{border-color:var(--ok);background:var(--ok-soft)}.e-opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.e-fb{border-radius:12px;font-weight:500}
+.e-score{font:900 52px var(--font-head);color:var(--accent);text-shadow:3px 3px 0 var(--yellow)}
+blockquote{margin:18px 0;padding:14px 16px;border:2.5px solid var(--edge);border-radius:18px;background:var(--surface);box-shadow:4px 4px 0 var(--shadow);font:800 18px/1.4 var(--font-head)}
+.e-body ol.setup{list-style:none;padding:0;counter-reset:s}
+.e-body ol.setup li{counter-increment:s;position:relative;padding:6px 0 6px 44px;margin:6px 0}
+.e-body ol.setup li::before{content:counter(s);position:absolute;left:0;top:4px;width:32px;height:32px;border-radius:50%;background:var(--yellow);color:#1d1b3a;border:2.5px solid var(--edge);font:900 15px/27px var(--font-head);text-align:center}
+/* ---- title page: the game box ---- */
+.box{background:var(--surface);border:3px solid var(--edge);border-radius:22px;box-shadow:6px 6px 0 var(--shadow);padding:18px 16px 16px;position:relative;overflow:hidden;margin-top:6px}
+.box::after{content:"";position:absolute;right:-38px;top:-38px;width:104px;height:104px;border-radius:50%;background:var(--yellow);opacity:.9;z-index:0}
+.box>*{position:relative;z-index:1}
+.dice{font-size:30px;line-height:1;margin-bottom:6px}
+.kicker{font:900 12px var(--font-head);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.box h1{font:900 34px/1.05 var(--font-head);margin:6px 0 8px;letter-spacing:-.01em;text-shadow:3px 3px 0 var(--line)}
+.box .sub{margin:0 0 12px;color:var(--muted);font-size:16px}
+.stats{display:flex;flex-wrap:wrap;gap:6px}
+.stats span{font:800 13px var(--font-head);border:2px solid var(--edge);border-radius:99px;padding:3px 10px;background:var(--bg)}
+.src{margin:16px 0 4px;font-size:14.5px;color:var(--muted)}.src b{color:var(--ink)}
+.lbl{font:900 13px var(--font-head);text-transform:uppercase;letter-spacing:.08em;margin:20px 0 8px}
+.inbox{margin:0;padding:0;list-style:none}.inbox li{padding:6px 0 6px 30px;position:relative}.inbox li::before{content:"🎲";position:absolute;left:0;top:5px}
+.map{list-style:none;margin:0;padding:0 0 0 4px;position:relative}
+.map::before{content:"";position:absolute;left:20px;top:18px;bottom:18px;border-left:4px dotted var(--edge)}
+.map li{display:flex;gap:12px;align-items:center;padding:6px 0;position:relative;font-weight:700}
+.map .node{flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--edge);background:var(--teal);color:#fff;font:900 15px/29px var(--font-head);text-align:center}
+.map li.star .node{background:var(--yellow);color:#1d1b3a}
+.map li.boss .node{background:var(--tomato)}
+.start{width:100%;max-width:none;margin:20px 0 6px}
+/* ---- shared interactive pieces ---- */
+.board{background:var(--surface);border:2.5px solid var(--edge);border-radius:18px;box-shadow:5px 5px 0 var(--shadow);padding:14px}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:8px;font:900 15px var(--font-head);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
+.pill{font:900 13px var(--font-head);background:var(--yellow);color:#1d1b3a;border:2px solid var(--edge);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{font:800 15px var(--font-head);min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--edge);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:2px 2px 0 var(--shadow)}
+.chip.on{background:var(--teal);color:#fff}
+.chip:active{transform:translate(2px,2px);box-shadow:none}
+.go{display:block;width:100%;font:900 17px var(--font-head);min-height:52px;border-radius:14px;border:2.5px solid var(--edge);background:var(--accent);color:var(--accent-ink);box-shadow:4px 4px 0 var(--shadow);cursor:pointer;margin:8px 0}
+.go.alt{background:var(--surface);color:var(--ink)}
+.go:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}
+.fine{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.45}
+.lbl2{font:900 12px var(--font-head);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.fbk{border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.45}
+.fbk.ok{background:var(--ok-soft)}.fbk.bad{background:var(--bad-soft)}.fbk.meh{background:var(--warn-soft)}
+/* reskin cards */
+.dcard{border:2.5px solid var(--edge);border-radius:16px;padding:14px;background:var(--bg);font-weight:600;font-size:16.5px;min-height:96px}
+.dcard .n{font:900 12px var(--font-head);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.two .chip{min-height:56px;font-size:15px}
+/* objection */
+.dock{border:2.5px solid var(--edge);border-radius:16px;background:var(--bg);padding:12px;min-height:128px}
+.who{font:800 12px var(--font-head);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.say{font:700 19px/1.4 var(--font-body);margin:8px 0;min-height:54px}
+.timer{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.timer i{display:block;height:100%;width:0;background:var(--tomato)}
+.obj{display:block;width:100%;min-height:72px;margin:12px 0 4px;border-radius:18px;border:3px solid var(--edge);background:var(--tomato);color:#fff;font:900 26px var(--font-head);letter-spacing:.04em;box-shadow:5px 5px 0 var(--shadow);cursor:pointer;touch-action:manipulation}
+.obj:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--shadow)}
+.grounds{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.chat{margin-top:10px;font-size:14px;border-left:4px solid var(--teal);padding:2px 10px;color:var(--muted);min-height:22px}
+.chat b{color:var(--ink)}
+/* rulebook */
+.ent{border:2.5px solid var(--edge);border-radius:16px;margin:12px 0;overflow:hidden;background:var(--bg)}
+.ent .eh{font:900 12px var(--font-head);text-transform:uppercase;letter-spacing:.08em;background:var(--edge);color:var(--surface);padding:6px 12px}
+.ent .eb{padding:10px 12px}
+.stmt{display:block;width:100%;text-align:left;font:600 15.5px/1.4 var(--font-body);color:var(--ink);background:var(--surface);border:2px solid var(--edge);border-radius:12px;padding:10px 12px;margin:6px 0;min-height:48px;cursor:pointer}
+.stmt.rule{background:var(--ok-soft);border-color:var(--ok)}.stmt.trap{background:var(--bad-soft);border-color:var(--bad)}
+.stmt .st{font:900 11px var(--font-head);letter-spacing:.08em;display:block;margin-bottom:2px}
+.srcl{font-size:14px;margin-top:6px}.goes{font-size:14px;margin-top:6px;color:var(--muted)}
+.iq{margin:10px 0}.iq p{margin:0 0 4px;font-weight:700}
+.chip small{font:700 10px var(--font-head);opacity:.85;margin-left:4px;text-transform:uppercase}
+/* warehouse */
+.crates{display:flex;align-items:flex-end;gap:1.5px;height:70px;margin:8px 0;padding:4px;border:2px solid var(--edge);border-radius:12px;background:var(--bg)}
+.crates i{flex:1;background:var(--teal);border-radius:2px 2px 0 0;min-width:0}
+.crates.dead i{background:var(--muted);opacity:.6}
+.batt{position:relative;height:30px;border:2.5px solid var(--edge);border-radius:10px;background:var(--bg);overflow:hidden;margin:8px 0}
+.batt i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--ok);transition:none}
+.batt i.low{background:var(--tomato)}
+.batt span{position:relative;display:block;text-align:center;font:900 14px/25px var(--font-head)}
+.grid{display:grid;grid-template-columns:auto repeat(3,1fr);gap:4px;font:800 12px var(--font-head);margin-top:10px}
+.grid div{padding:6px 4px;text-align:center;border-radius:8px;background:var(--bg);border:1.5px solid var(--line)}
+.grid .h{background:none;border:0;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.grid .w{background:var(--ok-soft);border-color:var(--ok)}.grid .l{background:var(--bad-soft);border-color:var(--bad)}
+/* qa lab */
+.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.ctl input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
+.bars{margin:8px 0}.bar{margin:8px 0}.bar .bl{display:flex;justify-content:space-between;font:800 14px var(--font-head)}
+.bar .bt{height:20px;border:2px solid var(--edge);border-radius:99px;background:var(--bg);overflow:hidden;margin-top:3px}.bar .bt i{display:block;height:100%;background:var(--teal)}
+.bar.wr .bt i{background:var(--tomato)}
+.checks{list-style:none;padding:0;margin:8px 0}.checks li{padding:6px 0;font-size:15px}
+.stamp{text-align:center;font:900 22px var(--font-head);border:3px solid currentColor;border-radius:14px;padding:8px;margin:8px 0;transform:rotate(-1.5deg)}
+.stamp.pass{color:var(--ok)}.stamp.fail{color:var(--bad)}
+/* apply */
+.pr{border:2px solid var(--edge);border-radius:12px;overflow:hidden;margin:10px 0;font-size:15px}
+.pr div{padding:8px 12px;border-top:1.5px solid var(--line)}.pr div:first-child{border-top:0}
+.pr .k{font:900 11px var(--font-head);letter-spacing:.08em;text-transform:uppercase;display:block}
+.pr .ru{background:var(--ok-soft)}.pr .tp{background:var(--bad-soft)}
+
+.kicker{padding-right:64px}
+</style></head><body>
+<script>/* ===== Shared course engine: plumbing only (nav, swipe, progress, quizzes, exam, claims, persistence, interactive mounting) =====
+   Courses provide: C (content), theme.css, interactives.js registering Course.ix.<name> = function(el, api){...; return cleanupFn?} */
+var Course=(function(){
+ var ix={},hooks={},C,pages=[],cur=0,st={quiz:{},exam:{ans:{},done:false}},cleanups=[],app,KEY;
+ var UI={start:'Start →',next:'Next →',back:'← Back',done:'Done ✓',lesson:'Lesson',check:'Quick check',exam:'Final exam',apply:'Apply it',titleWhere:'Start',
+  key:'Key takeaway',claims:'Claim check',right:'✅ Nice!',wrong:'❌ Not quite.',submit:'Check my score',missed:'Missed:',perfect:'🎉 Perfect run. Nicely done!',retry:'Retry exam',star:'★ Most important',examTitle:'Final exam'};
+ var CLAIM={unverified:'Unverified',hype:'Hype',speculation:'Speculation',promo:'Ad',missing:'Not in transcript',opinion:'Opinion',forecast:'Forecast',mismatch:'Mismatch'};
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function save(){try{localStorage.setItem(KEY,JSON.stringify({cur:cur,st:st}))}catch(e){}}
+ function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){cur=Math.min(s.cur||0,pages.length-1);st=s.st||st;}}catch(e){}}
+ function claimsHtml(list){if(!list||!list.length)return'';return'<div class="e-claims"><b>'+UI.claims+'</b><ul>'+list.map(function(f){return'<li><span class="e-claim" data-k="'+f.k+'">'+(CLAIM[f.k]||f.k)+'</span>'+esc(f.t)+'</li>'}).join('')+'</ul></div>'}
+ function optBtn(o,cls,attrs,dis){return'<button class="e-opt '+cls+'" '+attrs+(dis?' disabled':'')+'>'+esc(o)+'</button>'}
+ function renderQuiz(qs,prefix){var h='';qs.forEach(function(q,qi){var k=prefix+'_'+qi,a=st.quiz[k];
+   h+='<div class="e-card e-q"><h3>'+(qi+1)+'. '+esc(q.q)+'</h3>';
+   q.o.forEach(function(o,oi){var c='';if(a!==undefined){if(oi===q.a)c='ok';else if(oi===a)c='bad';}h+=optBtn(o,c,'data-q="'+k+'" data-o="'+oi+'"',a!==undefined)});
+   if(a!==undefined)h+='<div class="e-fb '+(a===q.a?'ok':'bad')+'"><b>'+(a===q.a?UI.right:UI.wrong)+'</b> '+esc(q.e)+'</div>';
+   h+='</div>'});return h}
+ function renderExam(){var E=st.exam,h='<span class="e-tag">'+UI.examTitle+'</span><h2>'+esc(C.examIntro||'Final exam')+'</h2>';
+  if(E.done){var sc=0,miss=[];C.exam.forEach(function(q,i){if(E.ans[i]===q.a)sc++;else miss.push(i)});
+   h+='<div class="e-card e-result" id="e-result"><div class="e-small e-muted">Your score</div><div class="e-score">'+sc+' / '+C.exam.length+'</div>'+
+   (miss.length?'<p><b>'+UI.missed+'</b></p><ul>'+miss.map(function(i){return'<li>Q'+(i+1)+': '+esc(C.exam[i].q)+'</li>'}).join('')+'</ul>':'<p>'+UI.perfect+'</p>')+
+   '<p class="e-small e-muted">'+esc(sc>=C.exam.length-1?(C.passMsg||'Great job.'):(C.tryMsg||'Good effort. Explanations are below each question.'))+'</p><button class="e-btn sec" data-act="retry">'+UI.retry+'</button></div>';}
+  C.exam.forEach(function(q,i){var a=E.ans[i];h+='<div class="e-card e-q"><h3>Q'+(i+1)+'. '+esc(q.q)+'</h3>';
+   q.o.forEach(function(o,oi){var c='';if(E.done){if(oi===q.a)c='ok';else if(oi===a)c='bad';}else if(oi===a)c='sel';h+=optBtn(o,c,'data-ex="'+i+'" data-o="'+oi+'"',E.done)});
+   if(E.done)h+='<div class="e-fb '+(a===q.a?'ok':'bad')+'">'+(a===q.a?'✅ ':'❌ ')+esc(q.e)+'</div>';h+='</div>'});
+  if(!E.done){var n=Object.keys(E.ans).length;h+='<button class="e-btn" style="width:100%" data-act="submit"'+(n<C.exam.length?' disabled':'')+'>'+UI.submit+' ('+n+'/'+C.exam.length+')</button>';}
+  return h}
+ function render(keepScroll){
+  cleanups.forEach(function(f){try{f()}catch(e){console.error(e)}});cleanups=[];
+  var p=pages[cur],h='',y=window.scrollY;
+  if(p.type==='title')h=(hooks.title?hooks.title(C):'<h1>'+esc(C.title)+'</h1>');
+  else if(p.type==='lesson'){var l=C.lessons[p.i];
+   h='<div class="e-lesson-head"><span class="e-tag">'+UI.lesson+' '+(p.i+1)+' / '+C.lessons.length+'</span>'+(l.star?'<span class="e-tag e-star">'+UI.star+'</span>':'')+(l.ts?'<span class="e-small e-muted">'+esc(l.ts)+'</span>':'')+'<h2>'+esc(l.t)+'</h2></div>'+
+     '<div class="e-body">'+l.body+'</div><div class="e-key"><b>'+UI.key+':</b> '+esc(l.key)+'</div>'+claimsHtml(l.claims);}
+  else if(p.type==='quiz'){var l=C.lessons[p.i];h='<span class="e-tag">'+UI.check+' · '+UI.lesson+' '+(p.i+1)+'</span><h2>'+esc(l.t)+'</h2>'+renderQuiz(l.quiz,p.i);}
+  else if(p.type==='exam')h=renderExam();
+  else if(p.type==='apply')h=C.apply;
+  app.innerHTML=h;app.setAttribute('data-page',p.type);document.body.setAttribute('data-page',p.type);
+  app.querySelectorAll('[data-ix]').forEach(function(el){var n=el.getAttribute('data-ix');el.classList.add('ix','ix-'+n);
+   if(ix[n]){try{var c=ix[n](el,api);if(typeof c==='function')cleanups.push(c);el.setAttribute('data-ix-ready','1')}catch(e){console.error('ix '+n,e)}}else console.error('missing interactive: '+n)});
+  document.getElementById('e-bar').style.width=(cur/(pages.length-1)*100)+'%';
+  document.getElementById('e-count').textContent=(cur+1)+' / '+pages.length;
+  document.getElementById('e-where').textContent={title:UI.titleWhere,lesson:UI.lesson+' '+((p.i||0)+1),quiz:UI.check,exam:UI.exam,apply:UI.apply}[p.type];
+  document.getElementById('e-back').disabled=cur===0;var nx=document.getElementById('e-next');nx.disabled=cur===pages.length-1;
+  nx.textContent=cur===0?UI.start:(cur===pages.length-1?UI.done:UI.next);
+  window.scrollTo(0,keepScroll?y:0);save();
+ }
+ function go(d){var n=cur+d;if(n<0||n>=pages.length)return;cur=n;render()}
+ var api={go:go,esc:esc,save:save,state:function(){return st},store:function(k,v){if(v===undefined)return(st.ix||{})[k];st.ix=st.ix||{};st.ix[k]=v;save()}};
+ function boot(data){C=data;Object.assign(UI,C.ui||{});Object.assign(CLAIM,C.claimLabels||{});KEY='course:'+(C.slug||C.title);
+  pages=[{type:'title'}];C.lessons.forEach(function(l,i){pages.push({type:'lesson',i:i});if(l.quiz&&l.quiz.length)pages.push({type:'quiz',i:i})});
+  pages.push({type:'exam'});if(C.apply)pages.push({type:'apply'});
+  document.body.insertAdjacentHTML('afterbegin','<div class="e-top"><div class="e-bar"><i id="e-bar"></i></div><div class="e-meta"><span id="e-where"></span><span id="e-count"></span></div></div><main class="e-main" id="e-app"></main><div class="e-nav"><button class="e-btn sec" id="e-back">'+UI.back+'</button><button class="e-btn" id="e-next">'+UI.next+'</button></div>');
+  app=document.getElementById('e-app');
+  document.getElementById('e-back').onclick=function(){go(-1)};document.getElementById('e-next').onclick=function(){go(1)};
+  document.addEventListener('keydown',function(e){var t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)});
+  var sx=0,sy=0,ok=false;
+  document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=!e.target.closest('[data-noswipe],input,canvas')},{passive:true});
+  document.addEventListener('touchend',function(e){if(!ok)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))go(dx<0?1:-1)},{passive:true});
+  app.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled||b.closest('[data-ix]'))return;
+   if(b.dataset.q!==undefined){st.quiz[b.dataset.q]=+b.dataset.o;render(true)}
+   else if(b.dataset.ex!==undefined){st.exam.ans[b.dataset.ex]=+b.dataset.o;render(true)}
+   else if(b.dataset.act==='submit'){st.exam.done=true;render()}
+   else if(b.dataset.act==='retry'){st.exam={ans:{},done:false};render()}
+   else if(b.dataset.act==='start'){go(1)}});
+  load();render();
+ }
+ return {ix:ix,hooks:hooks,boot:boot,esc:esc};
+})();
+</script>
+<script>/* ---- course interactives ---- */
+/* DESIGN BRIEF: interactives for "The Rulebook" (see theme.css header for mood/metaphor).
+   Each one teaches one idea from this video:
+     L1 reskin    - rules or reskin? sort 6 game designs: is the knowledge in the rules or a quiz in a costume  -> the rules are the lesson
+     L2 objection - mini Objection!: prosecutor types word by word, 3.5 s window, missing costs more than a wrong objection -> asymmetric stakes
+     L3 rulebook  - the interview (defaults preselected) writes a rulebook; you pick rule vs trap; trap goes to you AND the bot -> rule + source + wrong version
+     L4 warehouse - Big-O Warehouse mini: real comparison counts drain a robot battery; fill the truck x sort board -> rules become mechanics
+     L5 qalab     - wrong-on-purpose bot test: slide how often trucks arrive pre-sorted; watch the two checks pass/fail -> a game must punish the wrong belief (star)
+   Honesty: comparison counts are computed live by really running each sort on 40 crates. Battery size (350), points, the 20-point threshold,
+   the courtroom questions and the example designs are mine, labelled illustrative in the UI. Legal rules are simplified. */
+(function(){
+var esc=Course.esc;function $(el,s){return el.querySelector(s)}function $$(el,s){return Array.prototype.slice.call(el.querySelectorAll(s))}
+function mulberry(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){r=r||Math.random;for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var N=40,BATT=350;
+function sortCount(arr,alg){var a=arr.slice(),c=0;
+ if(alg==='ins'){for(var i=1;i<a.length;i++){var x=a[i],j=i-1;while(j>=0){c++;if(a[j]>x){a[j+1]=a[j];j--}else break}a[j+1]=x}}
+ else if(alg==='mrg'){var ms=function(v){if(v.length<2)return v;var m=v.length>>1,l=ms(v.slice(0,m)),r=ms(v.slice(m)),o=[],i=0,j=0;while(i<l.length&&j<r.length){c++;o.push(l[i]<=r[j]?l[i++]:r[j++])}return o.concat(l.slice(i),r.slice(j))};a=ms(a)}
+ else if(alg==='qck'){var st=[[0,a.length-1]];while(st.length){var p=st.pop(),lo=p[0],hi=p[1];if(lo>=hi)continue;var pv=a[hi],k=lo;for(var q=lo;q<hi;q++){c++;if(a[q]<pv){var t=a[q];a[q]=a[k];a[k]=t;k++}}var t2=a[k];a[k]=a[hi];a[hi]=t2;st.push([lo,k-1]);st.push([k+1,hi])}}
+ else if(alg==='cnt'){var cnt=[];a.forEach(function(v){cnt[v]=(cnt[v]||0)+1});var o=[];for(var v=0;v<cnt.length;v++)for(var z=0;z<(cnt[v]||0);z++)o.push(v);a=o}
+ return {c:c,out:a}}
+function truck(kind,r){var a=[];for(var i=1;i<=N;i++)a.push(i);if(kind==='rnd')shuffle(a,r);else if(kind==='rev')a.reverse();return a}
+function bars(a){return a.map(function(v){return '<i style="height:'+(8+v/N*92)+'%"></i>'}).join('')}
+
+/* ---------- Title page: the game box ---------- */
+Course.hooks.title=function(C){
+ return '<div class="box"><div class="dice">🎲🃏</div><div class="kicker">A learning game about learning games</div><h1>'+esc(C.title)+'</h1>'+
+  '<p class="sub">An open-source tool makes your coding agent turn any subject into a browser game. Here is how it works and how it checks the game teaches the right thing.</p>'+
+  '<div class="stats"><span>👤 1 player</span><span>⏱ ~12 min</span><span>🎯 6 levels</span><span>👾 1 boss</span></div></div>'+
+  '<p class="src"><b>From:</b> “'+esc(C.video)+'” · '+esc(C.channel)+' · '+esc(C.length)+' · '+esc(C.date)+' · <a href="'+C.url+'" target="_blank" rel="noopener">Watch ↗</a></p>'+
+  '<div class="lbl">In the box</div><ul class="inbox">'+C.learn.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
+  '<div class="lbl">Level select</div><ol class="map">'+C.lessons.map(function(l,i){return '<li class="'+(l.star?'star':'')+'"><span class="node">'+(i+1)+'</span><span>'+esc(l.t)+(l.star?' <span class="e-tag e-star">★ Power-up</span>':'')+'</span></li>'}).join('')+
+  '<li class="boss"><span class="node">👾</span><span>Boss level: 6 questions</span></li></ol>'+
+  '<button class="e-btn start" data-act="start">Press start ▶</button>'+
+  '<div class="e-claims" style="margin-top:16px"><b>Referee’s note</b><br>Captions were <b>auto-generated</b>. Most of the video is <b>gameplay footage</b> (Objection!, Big-O Warehouse, the rulebook file) that the transcript can’t show, so the mini-games here are my own small rebuilds, not the real games. Facts were spot-checked against the project README. Swipe or use ← → to move.</div>';
+};
+
+/* ---------- L1: rules or reskin? ---------- */
+Course.ix.reskin=function(el){
+ var D=[
+  {t:'Wire a circuit. The bulb only lights if current can actually flow, so series vs parallel decides whether you win.',r:1,w:'You can’t win without using the physics. The rule IS the game.'},
+  {t:'Answer a trivia question about circuits to unlock the next race track.',r:0,w:'The racing has nothing to do with circuits. Delete the quiz and the game still works.'},
+  {t:'Run the central bank: set interest rates and watch inflation and house prices react by the model.',r:1,w:'One of the 16 launch games works like this. Your decisions run through the economics.'},
+  {t:'A dragon blocks the bridge until you define “hearsay”.',r:0,w:'Memorise a definition, pass the dragon. Nothing about the game uses the idea.'},
+  {t:'You win the trial only by objecting at the right moment, for the right legal reason.',r:1,w:'That’s Objection!. The rules of evidence decide every point.'},
+  {t:'Earn coins for each flashcard you get right, then spend them on hats.',r:0,w:'Classic “chocolate-covered broccoli”: rewards stuck on top, not knowledge built in.'}];
+ var i=0,score=0,ans=null;
+ function draw(){
+  if(i>=D.length){el.innerHTML='<div class="board"><div class="bh"><span>Rules or reskin?</span><span class="pill">'+score+'/'+D.length+'</span></div><div class="fbk '+(score>=5?'ok':'meh')+'"><b>'+(score>=5?'Sharp eye.':'Tricky, right?')+'</b> The test is simple: <i>delete the subject. Does the game still work?</i> If yes, it’s a quiz in a costume. Game-Anything aims for the other kind, where the rules are the lesson.</div><button class="go alt" data-a="again">Shuffle again ↻</button><p class="fine">Example designs are mine, except the central bank and Objection!, which the video mentions.</p></div>';return}
+  var d=D[i];
+  el.innerHTML='<div class="board"><div class="bh"><span>Rules or reskin?</span><span class="pill">'+score+'/'+D.length+'</span></div>'+
+   '<div class="dcard"><span class="n">Design '+(i+1)+' of '+D.length+'</span>'+esc(d.t)+'</div>'+
+   (ans===null?'<div class="two"><button class="chip" data-v="1">📜 Rules teach it</button><button class="chip" data-v="0">🎭 Quiz in a costume</button></div>':
+   '<div class="fbk '+(ans===d.r?'ok':'bad')+'"><b>'+(ans===d.r?'✅ Yes.':'❌ Not quite.')+'</b> '+(d.r?'Rules teach it. ':'Quiz in a costume. ')+esc(d.w)+'</div><button class="go" data-a="next">Next card ▶</button>')+
+   '<p class="fine">Tap a verdict. Example designs are mine (illustrative).</p></div>'}
+ el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v!==undefined&&ans===null){ans=+b.dataset.v;if(ans===D[i].r)score++}
+  else if(b.dataset.a==='next'){i++;ans=null}
+  else if(b.dataset.a==='again'){i=0;score=0;ans=null;shuffle(D)}
+  draw()});
+ draw();
+};
+
+/* ---------- L2: mini Objection! ---------- */
+Course.ix.objection=function(el){
+ var Q=[
+  {w:'Where were you working on the night the money went missing?',g:null,why:'A plain open question to your own witness. Nothing to object to.'},
+  {w:'And you saw the defendant open the register, didn’t you?',g:'lead',why:'It hands the witness the answer. Leading questions generally aren’t allowed on direct examination (FRE 611(c)).'},
+  {w:'What did your manager tell you the defendant said about needing cash?',g:'hear',why:'It asks for someone else’s out-of-court statement to prove it’s true. That’s hearsay (FRE 801–802).'},
+  {w:'What did you find when you counted the drawer at closing?',g:null,why:'The clerk is describing what they saw. That’s fine.'},
+  {w:'Has the defendant ever had a speeding ticket?',g:'rel',why:'A speeding ticket says nothing about who took $300. Irrelevant (FRE 401–402), and a sneaky character attack too.'}];
+ var G={lead:'Leading',hear:'Hearsay',rel:'Relevance'};
+ var GOOD=['<b>@gavel_gal:</b> SUSTAINED let’s gooo','<b>@objection_bot:</b> clean read','<b>@jury_duty_dan:</b> ok counselor 👀'];
+ var BAD=['<b>@gavel_gal:</b> bro was asleep 💀','<b>@objection_bot:</b> the judge is NOT impressed','<b>@jury_duty_dan:</b> my client is cooked'];
+ var qi=0,pts=0,state='idle',iv=null,t0=0,tEnd=0,shown=0,res=null;
+ el.innerHTML='<div class="board"><div class="bh"><span>⚖️ Objection! (mini)</span><span class="pill pts">0 pts</span></div>'+
+  '<div class="dock"><div class="who">Prosecutor questions the night clerk · Q<span class="qn">1</span>/'+Q.length+'</div><div class="say" aria-live="polite"></div><div class="timer"><i></i></div></div>'+
+  '<div class="act"></div><div class="chat">👥 <b>Peanut gallery:</b> waiting…</div>'+
+  '<p class="fine">My mini rebuild, not the real game. Questions are mine, rules are simplified (real courts have exceptions). Points are illustrative: a wrong objection costs 50, a missed one costs 150, because the video says missing one costs more.</p></div>';
+ var say=$(el,'.say'),bar=$(el,'.timer i'),act=$(el,'.act');
+ function stop(){if(iv){clearInterval(iv);iv=null}}
+ function chat(ok){$(el,'.chat').innerHTML='👥 '+(ok?GOOD:BAD)[Math.floor(Math.random()*3)]}
+ function draw(){$(el,'.pts').textContent=pts+' pts';$(el,'.qn').textContent=Math.min(qi+1,Q.length);
+  if(state==='idle'){say.textContent=qi===0?'$300 vanished from the register. The night clerk says your client took it. Ready?':'…';bar.style.width='0';act.innerHTML='<button class="go" data-a="call">'+(qi===0?'Call the witness ▶':'Next question ▶')+'</button>'}
+  else if(state==='typing'){act.innerHTML='<button class="obj" data-a="obj">✋ OBJECTION!</button>'}
+  else if(state==='ground'){act.innerHTML='<div class="lbl2" style="margin-top:10px">On what grounds?</div><div class="grounds">'+Object.keys(G).map(function(k){return '<button class="chip" data-g="'+k+'">'+G[k]+'</button>'}).join('')+'</div>'}
+  else if(state==='result'){say.textContent=Q[qi].w;act.innerHTML='<div class="fbk '+res.c+'"><b>'+res.h+'</b> '+esc(Q[qi].why)+'</div><button class="go" data-a="next">'+(qi<Q.length-1?'Next question ▶':'Hear the verdict ▶')+'</button>'}
+  else if(state==='end'){var v=pts>=300?['ok','🎉 Not guilty! Your client walks.']:pts>0?['meh','🤷 Hung jury. Same result the host got, every time.']:['bad','😬 Guilty. Your client would like a word.'];
+   say.textContent='Final score: '+pts;bar.style.width='0';act.innerHTML='<div class="fbk '+v[0]+'"><b>'+v[1]+'</b> Notice how the scoring shapes you: since missing an objection hurts more, you learn to stay alert instead of just hammering the button.</div><button class="go alt" data-a="again">New trial ↻</button>'}}
+ function tick(){var now=Date.now(),w=Q[qi].w.split(' ');var n=Math.min(w.length,Math.floor((now-t0)/260)+1);if(n!==shown){shown=n;say.textContent=w.slice(0,n).join(' ')}
+  if(n===w.length){if(!tEnd)tEnd=now+3500;var f=Math.max(0,(tEnd-now)/3500);bar.style.width=(f*100)+'%';if(now>=tEnd){stop();timeout()}}}
+ function timeout(){var q=Q[qi];if(q.g){pts-=150;res={c:'bad',h:'⏰ Missed it! −150.'};chat(false)}else{pts+=25;res={c:'ok',h:'👍 Good restraint. +25.'};chat(true)}state='result';draw()}
+ function judge(g){var q=Q[qi];if(q.g&&g===q.g){pts+=100;res={c:'ok',h:'✅ Sustained! +100.'};chat(true)}else if(q.g){pts-=50;res={c:'meh',h:'Right instinct, wrong grounds (it was '+G[q.g]+'). −50.'};chat(false)}else{pts-=50;res={c:'bad',h:'❌ Overruled. −50.'};chat(false)}state='result';draw()}
+ act.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.dataset.a;
+  if(a==='call'&&state==='idle'){state='typing';t0=Date.now();tEnd=0;shown=0;say.textContent='';bar.style.width='100%';draw();stop();iv=setInterval(tick,50);tick()}
+  else if(a==='obj'&&state==='typing'){stop();state='ground';draw()}
+  else if(b.dataset.g&&state==='ground'){judge(b.dataset.g)}
+  else if(a==='next'&&state==='result'){if(qi<Q.length-1){qi++;state='idle'}else state='end';draw()}
+  else if(a==='again'){qi=0;pts=0;state='idle';draw()}});
+ draw();
+ return stop;
+};
+
+/* ---------- L3: interview -> rulebook ---------- */
+Course.ix.rulebook=function(el){
+ var S={
+  law:{n:'⚖️ Courtroom law',qs:[{q:'What does the player do?',o:['Object in real time','Cross-examine a witness']},{q:'Which jurisdiction?',o:['US Federal Rules of Evidence','“Whatever feels fair”'],weak:1},{q:'Which sources should be trusted?',o:['The rule text itself','Random forum answers'],weak:1}],
+   e:[{ok:'A question that suggests its own answer is leading, and generally isn’t allowed when questioning your own witness.',trap:'Any yes/no question is a leading question.'},
+      {ok:'Repeating someone’s out-of-court statement to prove it’s true is hearsay.',trap:'If the witness heard it with their own ears, it can’t be hearsay.'}]},
+  algo:{n:'📦 Sorting algorithms',qs:[{q:'What does the player do?',o:['Pick a sort for each truck','Write the sort code']},{q:'Art style?',o:['Cartoon warehouse','Pixel art']},{q:'Which sources should be trusted?',o:['An algorithms textbook','A viral blog post'],weak:1}],
+   e:[{ok:'Quicksort that always picks the last item as its pivot falls apart (O(n²)) on data that’s already sorted.',trap:'Quicksort is always the best sort to run.'},
+      {ok:'Insertion sort is very fast on data that’s already (nearly) sorted.',trap:'Insertion sort is always the slowest choice.'}]}};
+ var subj=null,ans=[],step=0,pick=[],order=[];
+ function src(){var s=S[subj],w=false,t=[];s.qs.forEach(function(q,i){if(q.weak!==undefined){t.push(q.o[ans[i]]);if(ans[i]===q.weak)w=true}});return {t:t.join(' · '),w:w}}
+ function draw(){var h='<div class="board"><div class="bh"><span>✍️ The interview</span><span class="pill">'+['Pick a topic','Interview','Rulebook'][step]+'</span></div>';
+  if(step===0){h+='<p style="margin:0 0 6px">You type: <i>“make me a game that teaches…”</i></p><div class="grounds"><button class="chip" data-s="law">'+S.law.n+'</button><button class="chip" data-s="algo">'+S.algo.n+'</button></div>'}
+  else if(step===1){h+='<p class="fine" style="margin:0 0 4px">Before any game code, the agent asks questions, each with a suggested default (already picked). Change any you like.</p>'+
+   S[subj].qs.map(function(q,i){return '<div class="iq"><p>'+(i+1)+'. '+esc(q.q)+'</p><div class="chips">'+q.o.map(function(o,j){return '<button class="chip'+(ans[i]===j?' on':'')+'" data-q="'+i+'" data-o="'+j+'">'+esc(o)+(j===0?'<small>default</small>':'')+'</button>'}).join('')+'</div></div>'}).join('')+
+   '<button class="go" data-a="write">Write the rulebook ✍️</button>'}
+  else{var s=src(),done=pick.filter(function(x){return x!==null}).length;
+   h+='<p style="margin:0 0 4px;font-weight:700">Each entry has a rule, its source, and the wrong version. Tap the one that’s the <u>real rule</u>.</p>';
+   S[subj].e.forEach(function(en,k){var o=order[k];h+='<div class="ent"><div class="eh">Rule '+(k+1)+'</div><div class="eb">'+
+    o.map(function(which){var txt=which?en.ok:en.trap,cls=pick[k]===null?'':(which?' rule':' trap');return '<button class="stmt'+cls+'" data-e="'+k+'" data-w="'+which+'"'+(pick[k]!==null?' disabled':'')+'>'+(pick[k]!==null?'<span class="st">'+(which?'✅ RULE':'🪤 TRAP (wrong version)')+'</span>':'')+esc(txt)+'</button>'}).join('')+
+    (pick[k]!==null?'<div class="fbk '+(pick[k]?'ok':'bad')+'" style="margin:6px 0 0">'+(pick[k]?'Correct.':'That one was the trap. See how easy it is to believe?')+'</div><div class="srcl"><b>Source:</b> '+esc(s.t)+(s.w?' <span style="color:var(--bad);font-weight:700">⚠ weak source</span>':'')+'</div><div class="goes">🪤 The trap goes to <b>🧑 you</b>, as a mistake you’re allowed to make, and to <b>🤖 a test bot</b> that plays believing it.</div>':'')+'</div></div>'});
+   if(done===S[subj].e.length)h+='<div class="fbk '+(s.w?'meh':'ok')+'">'+(s.w?'Your interview picked a weak source, so the rulebook is only as good as that. This is why the tool asks which sources to trust.':'Rulebook written. Next, the tool turns these rules into game mechanics.')+'</div><button class="go alt" data-a="reset">Start over ↻</button>'}
+  el.innerHTML=h+'<p class="fine">Mock interview and entries, written by me to mirror what the video describes. The real tool’s questions vary.</p></div>'}
+ el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.s){subj=b.dataset.s;ans=S[subj].qs.map(function(){return 0});step=1}
+  else if(b.dataset.q!==undefined){ans[+b.dataset.q]=+b.dataset.o}
+  else if(b.dataset.a==='write'){step=2;pick=S[subj].e.map(function(){return null});order=S[subj].e.map(function(){return Math.random()<.5?[1,0]:[0,1]})}
+  else if(b.dataset.e!==undefined){pick[+b.dataset.e]=+b.dataset.w===1}
+  else if(b.dataset.a==='reset'){step=0;subj=null}
+  draw()});
+ draw();
+};
+
+/* ---------- L4: Big-O Warehouse mini ---------- */
+Course.ix.warehouse=function(el){
+ var TK={rnd:'Random',srt:'Already sorted',rev:'Reversed'},AL={ins:'Insertion',mrg:'Merge',qck:'Quick (last pivot)',cnt:'Counting'};
+ var tk='srt',al='qck',iv=null,board={};
+ el.innerHTML='<div class="board"><div class="bh"><span>🤖 Big-O Warehouse (mini)</span><span class="pill">40 crates</span></div>'+
+  '<div class="lbl2">Truck arrives</div><div class="chips tk">'+Object.keys(TK).map(function(k){return '<button class="chip" data-t="'+k+'">'+TK[k]+'</button>'}).join('')+'</div>'+
+  '<div class="lbl2">Robot’s sort</div><div class="chips al">'+Object.keys(AL).map(function(k){return '<button class="chip" data-l="'+k+'">'+AL[k]+'</button>'}).join('')+'</div>'+
+  '<div class="crates"></div><button class="go" data-a="run">Run the robot ▶</button>'+
+  '<div class="batt"><i></i><span>🔋 '+BATT+' / '+BATT+'</span></div><div class="out fbk meh">Each comparison of two crates costs 1 battery. Pick a truck and a sort.</div>'+
+  '<div class="lbl2" style="margin-top:10px">Your results board</div><div class="grid"></div>'+
+  '<p class="fine">Comparisons are real: each sort actually runs on the crates. Battery size (350) is my pick so the pattern shows. Counting sort needs no comparisons because crate labels are small whole numbers.</p></div>';
+ var cr=$(el,'.crates'),bi=$(el,'.batt i'),bs=$(el,'.batt span'),out=$(el,'.out');
+ function stop(){if(iv){clearInterval(iv);iv=null}}
+ function grid(){var h='<div class="h"></div>'+Object.keys(TK).map(function(k){return '<div class="h">'+TK[k].split(' ').pop()+'</div>'}).join('');
+  Object.keys(AL).forEach(function(a){h+='<div class="h" style="text-align:left">'+AL[a].split(' ')[0]+'</div>';Object.keys(TK).forEach(function(t){var v=board[a+t];h+='<div class="'+(v===undefined?'':v<=BATT?'w':'l')+'">'+(v===undefined?'·':(v<=BATT?'✅ ':'❌ ')+v)+'</div>'})});$(el,'.grid').innerHTML=h}
+ function sel(){$$(el,'[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===tk)});$$(el,'[data-l]').forEach(function(b){b.classList.toggle('on',b.dataset.l===al)});cr.className='crates';cr.innerHTML=bars(truck(tk,Math.random))}
+ function hint(c){if(al==='qck'&&tk!=='rnd')return 'The pivot is always the biggest (or smallest) crate, so every split is the worst possible one: about n² comparisons.';
+  if(al==='ins'&&tk==='srt')return 'Each crate is checked once against its neighbour and it’s done. Insertion loves sorted trucks.';
+  if(al==='ins')return 'Insertion slides crates back one at a time. On a messy truck that’s hundreds of comparisons.';
+  if(al==='mrg')return 'Merge always splits in half: around n log n comparisons whatever the truck looks like.';
+  if(al==='cnt')return 'Counting sort never compares two crates. It just tallies labels. It only works because labels are small numbers.';
+  return 'Random order gives quicksort decent splits most of the time.'}
+ function run(){stop();var arr=truck(tk,Math.random),r=sortCount(arr,al),c=r.c,left=Math.max(0,BATT-c),dead=c>BATT;board[al+tk]=c;grid();
+  cr.className='crates';cr.innerHTML=bars(arr);var t0=Date.now(),D=900;
+  iv=setInterval(function(){var f=Math.min(1,(Date.now()-t0)/D),cur=Math.round(BATT-(BATT-left)*f);bi.style.width=(cur/BATT*100)+'%';bi.className=cur<BATT*.25?'low':'';bs.textContent='🔋 '+cur+' / '+BATT;
+   if(f>=1){stop();if(dead){cr.className='crates dead';out.className='out fbk bad';out.innerHTML='<b>❌ Battery dead.</b> This job needed '+c+' comparisons. '+esc(hint(c))}else{cr.innerHTML=bars(r.out);out.className='out fbk ok';out.innerHTML='<b>✅ Delivered with '+left+' battery left</b> ('+c+' comparisons). '+esc(hint(c))}}},40)}
+ el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.t){tk=b.dataset.t;sel()}else if(b.dataset.l){al=b.dataset.l;sel()}else if(b.dataset.a==='run')run()});
+ sel();grid();
+ return stop;
+};
+
+/* ---------- L5: wrong-on-purpose bot QA lab ---------- */
+Course.ix.qalab=function(el){
+ el.innerHTML='<div class="board"><div class="bh"><span>🧪 Bot test bench</span><span class="pill">100 games</span></div>'+
+  '<p style="margin:0 0 8px">You designed Big-O Warehouse. Now two bots play 100 games each:<br>🤓 <b>Rule-knower</b>: insertion on sorted trucks, merge otherwise.<br>🤖 <b>Wrong-on-purpose bot</b>: believes “quicksort is always safe”.</p>'+
+  '<div class="ctl" data-noswipe><label>Trucks that arrive already sorted <b class="pv"></b></label><input type="range" min="0" max="100" step="10" value="0" aria-label="share of pre-sorted trucks"></div>'+
+  '<div class="bars"><div class="bar"><div class="bl"><span>🤓 Rule-knower wins</span><span class="k"></span></div><div class="bt"><i class="ki"></i></div></div>'+
+  '<div class="bar wr"><div class="bl"><span>🤖 Wrong bot wins</span><span class="w"></span></div><div class="bt"><i class="wi"></i></div></div></div>'+
+  '<ul class="checks"></ul><div class="stamp"></div>'+
+  '<p class="fine">Games are simulated live with the same real comparison counts (battery 350). The 20-point gap is my stand-in for the video’s “wins about as often”. Mapping “trap shows up in half the games” to pre-sorted trucks is my reading.</p></div>';
+ var r=$(el,'input');
+ function upd(){var p=+r.value,rnd=mulberry(p*13+7),kw=0,ww=0;
+  for(var g=0;g<100;g++){var sorted=rnd()<p/100,arr=truck(sorted?'srt':'rnd',rnd);if(sortCount(arr,sorted?'ins':'mrg').c<=BATT)kw++;if(sortCount(arr,'qck').c<=BATT)ww++}
+  var gap=kw-ww,c1=gap>=20,c2=p>=50;
+  $(el,'.pv').textContent=p+'%';$(el,'.k').textContent=kw+'%';$(el,'.w').textContent=ww+'%';$(el,'.ki').style.width=kw+'%';$(el,'.wi').style.width=ww+'%';
+  $(el,'.checks').innerHTML='<li>'+(c1?'✅':'❌')+' <b>Wrong belief loses clearly</b> (gap '+gap+' pts, need 20+)</li><li>'+(c2?'✅':'❌')+' <b>The trap shows up in at least half the games</b> ('+p+'% pre-sorted)</li>';
+  var s=$(el,'.stamp');s.className='stamp '+(c1&&c2?'pass':'fail');
+  s.textContent=c1&&c2?'✅ PASS: this game teaches the rule':(gap<20?'❌ FAIL: the wrong bot wins about as often':'❌ FAIL: too few chances to make the mistake')}
+ r.addEventListener('input',upd);upd();
+};
+})();
+</script>
+<script>Course.boot({"slug": "learn-by-playing", "title": "When the Rules Are the Lesson", "video": "AI Just Turned Learning Into a Video Game", "channel": "Better Stack", "length": "6:42", "date": "Dec 12, 2026", "url": "https://www.youtube.com/watch?v=EqDY-DbARz8", "learn": ["What makes a game actually teach (vs a quiz in a costume)", "Why Objection! punishes a missed objection more than a wrong one", "The rulebook: every rule, its source, and its trap", "How Big-O Warehouse turns a rule into a battery that dies", "The wrong-on-purpose bot test (the big idea)", "How to play or build your own, and the honest limits"], "ui": {"lesson": "Level", "titleWhere": "Game box", "start": "Press start ▶", "next": "Next ▶", "back": "◀ Back", "done": "Game over ✓", "key": "Rule learned", "claims": "Referee’s notes", "check": "Checkpoint", "exam": "Boss level", "examTitle": "👾 Boss level", "star": "★ Power-up", "apply": "Your turn", "right": "✅ +1 XP.", "wrong": "❌ Ouch.", "submit": "Fight the boss", "missed": "Hits taken:", "retry": "Continue? Retry ↻", "perfect": "🏆 Flawless victory!"}, "claimLabels": {"promo": "Ad", "missing": "Not in transcript"}, "examIntro": "Six questions stand between you and the credits.", "passMsg": "Boss down. You’ve got the whole idea.", "tryMsg": "Close fight. Each answer is explained below.", "lessons": [{"t": "The rules are the lesson", "ts": "00:00–01:08", "body": "<p class=\"lede\">The project is called <b>Game-Anything<\/b>. You type one sentence into a coding agent like Claude Code or Codex, for example <i>“make me a game that teaches me how circuits work”<\/i>. It asks a few questions, then builds a <b>browser game where the rules of the game are the lesson<\/b>.<\/p>\n<p>It launched with <b>16 games across 10 fields<\/b>: orbital mechanics, emergency-room triage, even a central bank game where you set interest rates (and, the host jokes, make sure millennials can’t buy houses).<\/p>\n<p>The host’s own caveat: <b>“a game that teaches you is easy to promise”<\/b> and harder to pull off. So what separates a real learning game from a quiz with sprites? Try sorting these:<\/p>\n<div data-ix=\"reskin\"><\/div>", "key": "A learning game works when you can’t win without using the idea. If you could delete the subject and the game still works, it’s a quiz in a costume.", "claims": [{"k": "unverified", "t": "“16 games across 10 fields” is from the video. The project README does list 10 fields and refers to “the 16 launch games”, so it matches, but the repo changes daily."}, {"k": "missing", "t": "The intro shows gameplay footage. The transcript only has narration."}], "quiz": [{"q": "What does Game-Anything build from your one-sentence request?", "o": ["A flashcard deck with a points system", "A chatbot tutor", "A browser game where the rules of the game are the lesson", "A video lecture with a quiz at the end"], "a": 2, "e": "The knowledge lives in the game’s rules, not in questions bolted on top."}, {"q": "Which design is a “quiz in a costume”?", "o": ["A trivia question unlocks the next race track", "A trial you win only by objecting correctly", "A circuit game where the bulb only lights if current can flow", "A bank game where interest rates move inflation"], "a": 0, "e": "Remove the trivia and the racing game still works, so the subject isn’t in the rules."}]}, {"t": "Objection!: stakes you can feel", "ts": "01:08–01:59", "body": "<p class=\"lede\">The host tests a subject he knows nothing about. In <b>Objection!<\/b> you’re a defense lawyer. $300 vanished from a store’s register, and the night clerk says your client took it.<\/p>\n<p>The prosecutor types questions <b>one word at a time<\/b>. You have about <b>three and a half seconds<\/b> to slam the table and object under real <b>US Federal Rules of Evidence<\/b>. A live “peanut gallery” chat heckles you.<\/p>\n<p>The scoring is lopsided on purpose: a <b>wrong objection loses points<\/b>, but <b>missing one you should have made loses more<\/b>. Try my mini version:<\/p>\n<div data-ix=\"objection\"><\/div>\n<p>The host played several times and got a <b>hung jury every time<\/b>. A small, honest sign it isn’t a pushover.<\/p>", "key": "Good learning games make mistakes cost what they cost in real life. Missing an objection is worse than a wrong one, so the game trains alertness, not button-mashing.", "claims": [{"k": "missing", "t": "The actual questions, objection types and point values are shown on screen, not spoken. My mini-game’s questions and points are invented, and the legal rules are simplified."}, {"k": "promo", "t": "01:49–01:59: the channel’s own “subscribe” plug."}], "quiz": [{"q": "In Objection!, what costs you the most points?", "o": ["Objecting when you shouldn’t", "Letting the chat distract you", "Not objecting when you should have", "Objecting too slowly but correctly"], "a": 2, "e": "Both errors cost points, but a missed objection costs more."}, {"q": "What body of law is the game built on?", "o": ["International criminal law", "US Federal Rules of Evidence", "California Penal Code", "UK common law"], "a": 1, "e": "The video names the US Federal Rules of Evidence as the source."}]}, {"t": "The rulebook: rule, source, trap", "ts": "01:59–02:43", "body": "<p class=\"lede\">How does one sentence become a game? <b>Before writing any game code, the agent interviews you.<\/b> According to the host it asks up to <b>eight questions, each with a suggested default<\/b>: what does the player do, what art style, which languages?<\/p>\n<p>The questions adapt to the subject. Pick law, and it asks <b>which jurisdiction<\/b> and <b>which sources should be trusted<\/b>.<\/p>\n<p>From your answers it writes a <b>rulebook<\/b>, a file that lists:<\/p>\n<blockquote>every rule · where it comes from · the wrong version that might lead a learner astray<\/blockquote>\n<p>Why write the wrong version right next to the right one? Two reasons: <b>(1)<\/b> so you, the learner, can actually make the mistake and learn from it, and <b>(2)<\/b> so test bots later have known-false options to play with. Run an interview:<\/p>\n<div data-ix=\"rulebook\"><\/div>", "key": "Write down the rule, its source, and the most tempting wrong version. The trap is what makes it possible to both learn and test.", "claims": [{"k": "mismatch", "t": "The host says “up to eight questions”. The README describes “one round of questions” with no number given. Small difference, flagged anyway."}, {"k": "missing", "t": "The rulebook file is shown on screen. The entries in my interactive are my own examples."}], "quiz": [{"q": "Each rulebook entry records…", "o": ["The rule, where it comes from, and the wrong version that could mislead a learner", "The art style for each level", "Only the correct answers", "The rule and a high score"], "a": 0, "e": "Rule + source + wrong version. That trio drives everything after."}, {"q": "When you pick law as the subject, what extra questions does the interview ask?", "o": ["Which judge to model", "How many players", "Which programming language", "Which jurisdiction, and which sources to trust"], "a": 3, "e": "Grounding matters: which law, which authority."}]}, {"t": "Big-O Warehouse: rules become mechanics", "ts": "02:43–04:21", "body": "<p class=\"lede\">Next subject: <b>Big-O notation<\/b>. In <b>Big-O Warehouse<\/b>, a robot sorts crates onto trucks, and <b>every time it compares two crates it loses battery<\/b>.<\/p>\n<p>You choose the algorithm: insertion, merge, quick or counting sort. The battery cost comes from running the real algorithm on those crates. So the rulebook line <i>“quicksort that always picks the last item as pivot falls apart on already-sorted data”<\/i> becomes a physical outcome: pick quicksort for a sorted truck and <b>the battery dies before the job finishes<\/b>.<\/p>\n<p>The host’s joke: it’s a coding interview, except when you pick wrong a fake robot runs out of battery instead of a recruiter ghosting you. Fill in the board:<\/p>\n<div data-ix=\"warehouse\"><\/div>", "key": "Turn the rule into a consequence. You remember “quicksort hates sorted input” far better after watching the battery die than after reading it.", "claims": [{"k": "missing", "t": "The captions drop a word (“running the real ___ on those crates”, probably “algorithm”). The game’s actual battery numbers aren’t given."}, {"k": "opinion", "t": "“Like a coding interview” is the host’s framing. The quicksort fact itself is standard computer science."}], "quiz": [{"q": "What drains the robot’s battery in Big-O Warehouse?", "o": ["Every truck it loads", "Every comparison between two crates", "Every second that passes", "Picking the wrong art style"], "a": 1, "e": "Cost = comparisons, computed by actually running the sort."}, {"q": "Quicksort with a last-item pivot on an already-sorted truck…", "o": ["Needs zero comparisons", "Picks the worst split every time, so the battery runs out", "Finishes fastest of all", "Behaves the same as on random data"], "a": 1, "e": "The pivot is always the largest crate, so it degrades to about n² comparisons."}]}, {"t": "Bots that believe the wrong thing", "star": true, "ts": "04:21–05:16", "body": "<p class=\"lede\">This is the part the host liked most, and the answer to his biggest worry: <b>how do you know the game isn’t teaching you the wrong thing?<\/b><\/p>\n<p>For every rule a game teaches, the tool sends in a <b>bot that believes the wrong version on purpose<\/b>. In Big-O Warehouse that’s a bot convinced quicksort is always safe. <b>If that bot wins about as often as one that knows the rules, the game fails<\/b>, because it isn’t testing what it claims to teach.<\/p>\n<p>A second check: the game also fails if the <b>wrong choice isn’t available in at least half the games<\/b>. You can’t learn from a mistake you were never allowed to make.<\/p>\n<div data-ix=\"qalab\"><\/div>\n<p>There are <b>six checks<\/b> in total that must pass before you can play. One hands the game, with none of its design files, to a player who has never seen it (a real person or a fresh agent session), and fails if they can’t reach the ending.<\/p>", "key": "Test your teaching with a student who believes the wrong thing. If they still win, you’re not teaching the rule.", "claims": [{"k": "unverified", "t": "The “wrong-on-purpose bot” and the “half the games” rule are the host’s description. The README’s list of six checks phrases it differently (e.g. “The domain’s rules decide outcomes: whether removing a deciding rule changes an outcome”, “shortcuts that dominate”). Same spirit, different wording."}, {"k": "missing", "t": "No exact threshold for “about as often” is given. My test bench uses 20 points as an illustrative stand-in."}], "quiz": [{"q": "When does a game fail the wrong-on-purpose bot check?", "o": ["When the game takes too long", "When the art looks plain", "When a bot believing the wrong rule wins about as often as a bot that knows it", "When the wrong bot never wins"], "a": 2, "e": "If believing the wrong thing doesn’t hurt, the game isn’t testing the rule."}, {"q": "Why must the wrong choice appear in at least half the games?", "o": ["To save battery", "You can’t learn from a mistake you were never allowed to make", "So the bots have more to do", "To make the game harder to win"], "a": 1, "e": "The trap has to be reachable often enough to teach."}]}, {"t": "Play it, make your own, and is it worth it?", "ts": "05:16–06:42", "body": "<p class=\"lede\">All <b>16 games are free in the browser<\/b> (links in the video description). One tip from the host: set Objection! to <b>English<\/b>, since the court defaults to Chinese.<\/p>\n<p>To make your own:<\/p>\n<ol class=\"setup\"><li>Clone the repo and point its install script at an empty folder.<\/li><li>Open Claude Code or Codex there and say <i>“use ga-start to make a game about …”<\/i>.<\/li><li>Answer the interview. Your answers become the rulebook.<\/li><li>Approve the art style.<\/li><li>Play a rough version and do a few rounds of feedback.<\/li><\/ol>\n<p><b>It’s not one prompt and done.<\/b> Expect back and forth. Unless your agent can make images, your art will look plainer than theirs (they used Codex’s image tool).<\/p>\n<p>His verdict: a fun way to explore a topic you really don’t know, or to build something for a kid. He believes kids taught math through a Fortnite framing would make more mathematicians. That’s a hunch, not evidence.<\/p>", "key": "Expect a short build loop (interview, art, rough play, feedback), not magic. It’s best for exploring a topic you know nothing about.", "claims": [{"k": "opinion", "t": "“Teach math as a Fortnite problem and we’d have more mathematicians” is the host’s personal belief."}, {"k": "unverified", "t": "The captions say “GA start”. The README writes it as “ga-start”. The install details may change, as the repo is updated almost daily."}], "quiz": [{"q": "Making your own game is best described as…", "o": ["A few rounds of interview, art approval, rough play and feedback", "One prompt and done", "Only possible with a paid plan", "Writing the game engine by hand"], "a": 0, "e": "The host is explicit: not one prompt and done."}, {"q": "Why did the showcase games look nicer than a typical home build?", "o": ["They used Codex’s image tool for the art", "They were hand-drawn by artists", "They were filmed in 4K", "They used a paid game engine"], "a": 0, "e": "Without image generation, your art will be plainer."}]}], "exam": [{"q": "What makes Game-Anything games different from quiz apps?", "o": ["They use flashcards with timers", "They are narrated by AI", "They give more points per answer", "The rules of the game are the lesson"], "a": 3, "e": "You can’t win without using the idea."}, {"q": "In Objection!, which mistake costs more?", "o": ["Failing to object when you should have", "Objecting when you shouldn’t", "Taking 3 seconds to decide", "Picking the wrong art style"], "a": 0, "e": "Missing an objection costs more than a wrong one."}, {"q": "What does each rulebook entry list?", "o": ["A video link for each rule", "The rule and a difficulty level", "The rule, where it comes from, and the tempting wrong version", "Just the correct rule"], "a": 2, "e": "Rule + source + wrong version."}, {"q": "Why put the wrong version right next to the correct rule? (two reasons)", "o": ["So the file looks longer", "So learners can make the mistake, and test bots have known false options", "So the art team knows what to draw", "To confuse cheaters"], "a": 1, "e": "It serves both learning and testing."}, {"q": "Big-O Warehouse: quicksort (last-item pivot) on an already-sorted truck…", "o": ["Uses almost no battery", "Is the safest choice", "Works only on reversed trucks", "Makes the worst split every time and runs the battery out"], "a": 3, "e": "Worst-case O(n²) on sorted input."}, {"q": "A game fails verification when…", "o": ["The game has fewer than 16 levels", "A bot finishes too quickly", "A bot that believes the wrong rule wins about as often as one that knows it", "A human gets a hung jury"], "a": 2, "e": "Then the game isn’t testing what it claims to teach."}], "apply": "<span class=\"e-tag\">Your turn<\/span><h2>Bring it to your table<\/h2>\n<p class=\"lede\">This one maps straight onto your world. GTO Wizard is already a game you learn from, and you build with AI agents. Four moves worth stealing:<\/p>\n<div class=\"e-card\"><h3>🪤 Write the trap next to the rule (PLO drills)<\/h3><p>For a drill or Spot of the Week, write the rule, its source (the solver output), and the <i>Hold’em-brain<\/i> wrong version a player will bring. Examples (mine):<\/p>\n<div class=\"pr\"><div class=\"ru\"><span class=\"k\">Rule<\/span>In PLO you must play exactly two hole cards plus three board cards.<\/div><div class=\"tp\"><span class=\"k\">Trap<\/span>One heart in your hand plus four hearts on the board makes a flush (true in Hold’em, false in PLO).<\/div><\/div>\n<div class=\"pr\"><div class=\"ru\"><span class=\"k\">Rule<\/span>Non-nut flushes and straights are often in trouble in multiway PLO pots.<\/div><div class=\"tp\"><span class=\"k\">Trap<\/span>Any flush is a monster (Hold’em habit). <i>Strategy generalisation, not a solver quote.<\/i><\/div><\/div>\n<p>Then make sure the trap spot actually comes up often enough in the drill to teach.<\/p><\/div>\n<div class=\"e-card\"><h3>🤖 Run a wrong-on-purpose bot on your trainers<\/h3><p>Before shipping a new trainer mode or puzzle set, play it with a scripted “Hold’em-brain” policy (overvalues non-nut hands, ignores blockers). If it scores about as well as a solver-following policy, the mode isn’t testing PLO skill. That’s a cheap product QA idea, worth a quick chat with whoever owns the trainer.<\/p><\/div>\n<div class=\"e-card\"><h3>⚖️ Make the scoring match the real cost<\/h3><p>Objection! punishes the costlier mistake harder. That’s the same idea as grading by EV loss rather than right/wrong. Ask of any new feature’s scoring: does the punishment match what the mistake costs at the table?<\/p><\/div>\n<div class=\"e-card\"><h3>🧪 For your agents (and this course)<\/h3><p>The rulebook trio (rule, source, known-wrong answer) is a ready-made eval format for AI agents: seed each eval with the tempting wrong answer and check the agent doesn’t take it. And the “fresh player with no design files” check is a fresh agent session: hand a skill or tool to a clean agent and see if it can finish the job unaided.<\/p><\/div>"});</script>
+</body></html>
